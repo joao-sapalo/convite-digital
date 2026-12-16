@@ -31,3 +31,17 @@ button:focus-visible{outline:2px solid #F7801E;outline-offset:3px}
 .ghost{min-height:48px;padding:0 22px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #4A4540;font-weight:600}
 .note{margin:0;font-size:13px;color:#9C9387}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Pratos, fundo e movimento ---------- */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1;background:#0E0E0E}
+.bg img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(22px) saturate(1.15) brightness(.42)}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 35%,transparent,rgba(14,14,14,.85))}
+.inv{perspective:1400px}
+.card{position:relative;transform-style:preserve-3d;will-change:transform}
+.sheen{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit}
+.art{position:relative;height:min(56vh,470px);min-height:320px}
+.on-table{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font-size:17px;font-weight:700;color:#FFFFFF;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.on-table span{display:block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#F7801E;margin-bottom:2px}
+.count span{overflow:hidden}
+.count b{display:block}
+.disclaimer{margin:0;font-size:12px;color:#8C8378}

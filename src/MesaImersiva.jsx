@@ -21,7 +21,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 /** Progresso 0..1 -> posição no percurso 0..N-1, com uma pausa em cada prato. */
 const path = (p) => { const r = Math.min(N - 1, Math.max(0, p * (N - 1))); const i = Math.min(N - 2, Math.floor(r)); return i + smooth(0.22, 0.78, r - i); };
 
-const vert = /* glsl */`
+export const vert = /* glsl */`
   uniform float uBend; uniform float uTime;
   varying vec2 vUv;
   void main() {
@@ -33,7 +33,7 @@ const vert = /* glsl */`
     p.z += sin(uv.x * 6.0 + uTime * 1.4) * 0.03 * abs(uBend) * 6.0;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`;
-const frag = /* glsl */`
+export const frag = /* glsl */`
   uniform sampler2D uTex; uniform float uOpacity; uniform float uImg; uniform float uPlane; uniform float uFocus; uniform vec2 uFp;
   varying vec2 vUv;
   float rbox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }

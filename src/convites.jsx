@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer, Sparkles } from '@react-three/drei';
+import { Environment, Lightformer, Sparkles, useTexture } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
-import { motion, AnimatePresence, useMotionValue, animate, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMotionTemplate, animate, useReducedMotion } from 'framer-motion';
 import * as THREE from 'three';
 import { Selo } from './Logos.jsx';
+import { PRATOS, vert, frag } from './MesaImersiva.jsx';
 import './convites.css';
 
 // Datas reais; hora, ementa e contacto ainda não foram dados: ficam por indicar
@@ -17,6 +18,7 @@ const INVITES = {
     target: '2026-12-24T00:00:00+01:00',
     text: 'Uma mesa posta para quem mais gosta. Venha cear connosco na noite de consoada.',
     fx: 'luzes',
+    dishes: ['peixe-grelhado', 'kizaca-funge', 'carne-salteada', 'hamburguer'],
   },
   'ano-novo': {
     tab: 'Passagem de Ano',
@@ -25,6 +27,7 @@ const INVITES = {
     target: '2027-01-01T00:00:00+01:00',
     text: 'Despedimo-nos de 2026 à mesa e recebemos 2027 juntos, com a cozinha da casa.',
     fx: 'confetes',
+    dishes: ['carne-salteada', 'hamburguer', 'peixe-grelhado', 'kizaca-funge'],
   },
 };
 const DETAILS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Reservas', 'Contacto a indicar']];
@@ -69,19 +72,76 @@ function Rig({ reveal, children }) {
   useFrame((st) => {
     const t = st.clock.elapsedTime;
     g.current.rotation.y = Math.sin(t * 0.6) * 0.35 - (1 - reveal.get()) * 2.2;
-    g.current.position.y = 0.15 + Math.sin(t * 1.1) * 0.06;
+    g.current.position.y = 0.5 + Math.sin(t * 1.1) * 0.06;
+  });
+  return <group ref={g} scale={0.68}>{children}</group>;
+}
+
+const byId = Object.fromEntries(PRATOS.map((p) => [p.id, p]));
+const TAU = Math.PI * 2;
+
+/** Os pratos da casa em órbita à volta do selo: o da frente fica nítido e a cores, os de trás esbatem-se. */
+function Orbita({ order, reveal, onFront }) {
+  const tex = useTexture(order.map((id) => `./cardapio/${id}-m.webp`));
+  const meshes = useRef([]), last = useRef(-1), spin = useRef(0);
+  const mats = useMemo(() => tex.map((t, i) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    const p = byId[order[i]];
+    return new THREE.ShaderMaterial({
+      vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false,
+      uniforms: { uTex: { value: t }, uOpacity: { value: 0 }, uBend: { value: 0 }, uTime: { value: 0 }, uImg: { value: t.image.width / t.image.height }, uPlane: { value: 1.45 }, uFocus: { value: 0 }, uFp: { value: new THREE.Vector2(p.fx, p.fy) } },
+    });
+  }), [tex, order]);
+  useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
+  useEffect(() => { last.current = -1; }, [order]);
+  useFrame(({ clock }, dt) => {
+    const r = reveal.get();
+    spin.current += dt * 0.28;
+    let best = 0, bz = -Infinity;
+    meshes.current.forEach((m, i) => {
+      const a = spin.current + i * TAU / order.length, R = 2.05 + (1 - r) * 5;
+      const z = Math.cos(a) * R * 0.8;
+      m.position.set(Math.sin(a) * R, -Math.cos(a) * 0.95 + 0.05, z);
+      m.rotation.set(-0.08, Math.sin(a) * 0.75, 0);
+      const depth = (Math.cos(a) + 1) / 2;
+      const u = mats[i].uniforms;
+      u.uOpacity.value = r * (0.18 + 0.82 * depth);
+      u.uFocus.value = depth * depth;
+      u.uTime.value = clock.elapsedTime;
+      u.uBend.value = Math.sin(clock.elapsedTime * 0.9 + i) * 0.06;
+      m.renderOrder = Math.round(z * 10);
+      if (z > bz) { bz = z; best = i; }
+    });
+    if (best !== last.current) { last.current = best; onFront(order[best]); }
+  });
+  return order.map((id, i) => (
+    <mesh key={id} ref={(el) => (meshes.current[i] = el)} material={mats[i]} scale={[1.62, 1.12, 1]}>
+      <planeGeometry args={[1, 1, 24, 12]} />
+    </mesh>
+  ));
+}
+
+/** Inclinação suave da cena com o rato ou com o telemóvel. */
+function Parallax({ tilt, children }) {
+  const g = useRef();
+  useFrame((_, dt) => {
+    g.current.rotation.y = THREE.MathUtils.damp(g.current.rotation.y, tilt.current.x * 0.22, 3, dt);
+    g.current.rotation.x = THREE.MathUtils.damp(g.current.rotation.x, tilt.current.y * 0.12, 3, dt);
   });
   return <group ref={g}>{children}</group>;
 }
 
-function Scene3D({ fx, reveal }) {
+function Scene3D({ fx, reveal, order, onFront, tilt }) {
   return (
-    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7], fov: 34 }} gl={{ antialias: true }}>
+    <Canvas dpr={[1, 2]} camera={{ position: [0, 0.1, 7.4], fov: 36 }} gl={{ antialias: true }}>
       <color attach="background" args={['#171717']} />
       <ambientLight intensity={0.3} />
       <directionalLight position={[3, 5, 4]} intensity={1.4} />
       <pointLight position={[0, -1, 3]} intensity={6} color="#F7801E" distance={8} />
-      <Rig reveal={reveal}><Selo scene={0} reveal={reveal} /></Rig>
+      <Parallax tilt={tilt}>
+        <Rig reveal={reveal}><Selo scene={0} reveal={reveal} /></Rig>
+        <Suspense fallback={null}><Orbita order={order} reveal={reveal} onFront={onFront} /></Suspense>
+      </Parallax>
       {fx === 'luzes'
         ? <Sparkles count={90} scale={[8, 6, 3]} size={3.4} speed={0.25} color="#FFD9A0" />
         : <Confetti on />}
@@ -112,6 +172,23 @@ function App() {
   const reveal = useMotionValue(0);
   const reduce = useReducedMotion();
   const cd = useCountdown(I.target);
+  const [front, setFront] = useState(I.dishes[0]);
+  const tilt = useRef({ x: 0, y: 0 });
+  // Inclinação do cartão: segue o rato (ou o telemóvel) com mola
+  const mx = useMotionValue(0), my = useMotionValue(0);
+  const rx = useSpring(useTransform(my, [-1, 1], [7, -7]), { stiffness: 120, damping: 18 });
+  const ry = useSpring(useTransform(mx, [-1, 1], [-9, 9]), { stiffness: 120, damping: 18 });
+  const flip = useMotionValue(0);
+  const rotY = useTransform([ry, flip], ([a, b]) => a + b);
+  const shine = useMotionTemplate`radial-gradient(60% 50% at ${useTransform(mx, [-1, 1], [20, 80])}% ${useTransform(my, [-1, 1], [10, 70])}%, rgba(255,243,220,.10), transparent 70%)`;
+  useEffect(() => {
+    if (reduce) return;
+    const move = (e) => { const x = (e.clientX / innerWidth) * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1; mx.set(x); my.set(y); tilt.current = { x, y }; };
+    const or = (e) => { if (e.gamma == null) return; const x = Math.max(-1, Math.min(1, e.gamma / 25)), y = Math.max(-1, Math.min(1, (e.beta - 50) / 25)); mx.set(x); my.set(y); tilt.current = { x, y }; };
+    addEventListener('pointermove', move); addEventListener('deviceorientation', or);
+    return () => { removeEventListener('pointermove', move); removeEventListener('deviceorientation', or); };
+  }, [reduce]);
+  useEffect(() => { if (!reduce) animate(flip, [0, -14, 0], { duration: 0.9, ease: EASE }); }, [id]);
 
   useEffect(() => {
     history.replaceState(null, '', '#' + id);
@@ -128,6 +205,13 @@ function App() {
 
   return (
     <main className="inv">
+      <div className="bg" aria-hidden="true">
+        <AnimatePresence>
+          <motion.img key={front} src={`./cardapio/${front}-m.webp`} alt=""
+            initial={{ opacity: 0, scale: 1.18 }} animate={{ opacity: 1, scale: 1.06 }} exit={{ opacity: 0 }}
+            transition={{ opacity: { duration: 1.4 }, scale: { duration: 9, ease: 'linear' } }} />
+        </AnimatePresence>
+      </div>
       <nav className="switch" aria-label="Convites">
         {Object.entries(INVITES).map(([k, v]) => (
           <button key={k} className={k === id ? 'on' : ''} aria-pressed={k === id} onClick={() => setId(k)}>
@@ -137,8 +221,16 @@ function App() {
         ))}
       </nav>
 
-      <article className="card">
-        <div className="art"><Scene3D fx={I.fx} reveal={reveal} /></div>
+      <motion.article className="card" style={{ rotateX: rx, rotateY: rotY }}>
+        <motion.div className="sheen" style={{ background: shine }} aria-hidden="true" />
+        <div className="art">
+          <Scene3D fx={I.fx} reveal={reveal} order={I.dishes} onFront={setFront} tilt={tilt} />
+          <AnimatePresence mode="wait">
+            <motion.p key={front} className="on-table" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4 }}>
+              <span>Na mesa</span>{byId[front].name}
+            </motion.p>
+          </AnimatePresence>
+        </div>
         <AnimatePresence mode="wait">
           <motion.div key={id} className="copy" variants={list} initial="hidden" animate="show" exit="exit">
             <motion.p variants={item} className="from">ABT Restaurante convida</motion.p>
@@ -147,7 +239,11 @@ function App() {
             <motion.p variants={item} className="text">{I.text}</motion.p>
             <motion.div variants={item} className="count" aria-live="polite">
               {cd.done ? <strong>É hoje!</strong> : [['dias', cd.d], ['horas', cd.h], ['min', cd.m], ['seg', cd.s]].map(([l, v]) => (
-                <span key={l}><b>{String(v).padStart(2, '0')}</b>{l}</span>
+                <span key={l}>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.b key={v} initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 16, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>{String(v).padStart(2, '0')}</motion.b>
+                  </AnimatePresence>{l}
+                </span>
               ))}
             </motion.div>
             <motion.dl variants={item} className="details">
@@ -160,7 +256,8 @@ function App() {
             <motion.p variants={item} className="note">O botão de reserva liga-se ao contacto do restaurante quando ele for indicado.</motion.p>
           </motion.div>
         </AnimatePresence>
-      </article>
+      </motion.article>
+      <p className="disclaimer">Feito por ABT Studio</p>
     </main>
   );
 }
