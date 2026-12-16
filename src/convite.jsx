@@ -1,30 +1,74 @@
-// Convite digital do ABT Restaurante: um envelope que se abre, a casa em vídeo e as duas noites de festa.
-import { useEffect, useMemo, useRef, useState } from 'react';
+// Convite digital do ABT Restaurante para a Véspera de Natal e a Passagem de Ano.
+// Estrutura: abertura com o selo 3D, vídeo da casa em ecrã inteiro, as duas festas (com painel de detalhes),
+// os pratos e a casa em "stories", convite personalizado para o WhatsApp, pedido de reserva e barra de navegação.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, animate, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { Selo } from './Logos.jsx';
 import { MesaImersiva, MesaEstatica } from './MesaImersiva.jsx';
 import './convite.css';
 
-const EASE = [0.22, 1, 0.36, 1];
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const up = { hidden: { opacity: 0, y: 36 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } } };
-const stagger = { show: { transition: { staggerChildren: 0.12 } } };
+const EASE = [0.2, 0.8, 0.2, 1];
 
-// Datas confirmadas; hora, ementa, preço e contacto ainda por indicar.
-const NIGHTS = [
-  { id: 'natal', day: '24', month: 'DEZ', title: 'Véspera de Natal', date: 'Quinta-feira, 24 de dezembro de 2026', at: '2026-12-24T00:00:00+01:00', ics: ['20261224', '20261225'], line: 'A consoada servida à angolana, com a família à mesa.' },
-  { id: 'ano-novo', day: '31', month: 'DEZ', title: 'Passagem de Ano', date: 'Quinta-feira, 31 de dezembro de 2026', at: '2026-12-31T00:00:00+01:00', ics: ['20261231', '20270101'], line: 'Jantar, brinde à meia-noite e o ano novo a começar à mesa.' },
+/** Número de WhatsApp do restaurante (formato 244XXXXXXXXX). Por indicar: até lá, o pedido de reserva fica desligado. */
+const WA_RESTAURANTE = '';
+
+// Datas confirmadas. Hora, ementa, preço e contacto ainda não foram dados: ficam "a indicar".
+const EVENTS = {
+  natal: {
+    title: 'Véspera de Natal', when: 'Quinta-feira, 24 de dezembro', at: '2026-12-24T00:00:00+01:00',
+    img: 'peixe-grelhado', mood: 'natal',
+    lead: 'Uma mesa posta para quem mais gosta. Venha cear connosco na noite de consoada.',
+  },
+  'ano-novo': {
+    title: 'Passagem de Ano', when: 'Quinta-feira, 31 de dezembro', at: '2026-12-31T00:00:00+01:00',
+    img: 'carne-salteada', mood: 'ano-novo',
+    lead: 'Despedimo-nos de 2026 à mesa e recebemos 2027 juntos, com a cozinha da casa.',
+  },
+};
+const FACTS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Por pessoa', 'A indicar'], ['Reservas', 'Contacto a indicar']];
+
+const CASA = [
+  { video: true, src: './video/homepage-poster.webp', pos: '50% 50%', tag: 'A entrada', title: 'Entre connosco', text: 'Da porta à mesa: assim se chega ao ABT Restaurante.', dur: 16000 },
+  { src: './casa/casa-1.webp', pos: '42% 50%', tag: 'A chegada', title: 'A nossa porta', text: 'A fachada da casa, com o selo laranja à entrada.' },
+  { src: './casa/casa-2.webp', pos: '52% 50%', tag: 'A recepção', title: 'Bem-vindo', text: 'Recebemos cada mesa como em família.' },
+  { src: './casa/casa-3.webp', pos: '35% 50%', tag: 'A sala', title: 'Sala e balcão', text: 'Luz quente, mesas postas e o balcão à sua espera.' },
+  { src: './casa/casa-5.webp', pos: '62% 50%', tag: 'À mesa', title: 'Para partilhar', text: 'Pratos da terra, servidos à mesa.' },
 ];
-const DETAILS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Preço por pessoa', 'A indicar']];
 
-/* ---------- Selo 3D (lacre do envelope) ---------- */
+/* ---------- Utilitários ---------- */
+function useNow(ms = 1000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(i); }, [ms]);
+  return now;
+}
+function left(at, now) {
+  const t = new Date(at).getTime() - now;
+  if (t <= 0) return null;
+  return { d: Math.floor(t / 864e5), h: Math.floor(t / 36e5) % 24, m: Math.floor(t / 6e4) % 60, s: Math.floor(t / 1e3) % 60 };
+}
+function daysText(at, now) {
+  const x = left(at, now);
+  if (!x) return 'É hoje';
+  if (x.d >= 2) return `Faltam ${x.d} dias`;
+  if (x.d === 1) return 'Falta 1 dia';
+  return 'É amanhã';
+}
+const pad = (n) => String(n).padStart(2, '0');
+const guestFromUrl = () => {
+  const q = new URLSearchParams(location.search).get('para') || new URLSearchParams(location.hash.slice(1)).get('para') || '';
+  return q.replace(/[<>]/g, '').trim().slice(0, 40);
+};
+const inviteUrl = (guest) => `${location.origin}${location.pathname}${guest ? `?para=${encodeURIComponent(guest)}` : ''}`;
+const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+
+/* ---------- Selo 3D ---------- */
 function SpinningSelo({ speed = 0.8 }) {
   const g = useRef();
   const reveal = useMotionValue(0);
-  useEffect(() => { animate(reveal, 1, { duration: 2, ease: EASE, delay: 0.2 }); }, []);
+  useEffect(() => { animate(reveal, 1, { duration: 1.8, ease: EASE, delay: 0.1 }); }, []);
   useFrame((st, dt) => { g.current.rotation.y += dt * speed; g.current.rotation.x = Math.sin(st.clock.elapsedTime * 0.7) * 0.15; });
   return <group ref={g}><Selo scene={0} reveal={reveal} /></group>;
 }
@@ -44,236 +88,409 @@ function SeloCanvas({ className, speed }) {
   );
 }
 
-/* ---------- 1. Envelope ---------- */
-function Envelope({ guest, onOpen }) {
-  const [stage, setStage] = useState(0); // 0 fechado · 1 a abrir · 2 aberto
-  const open = () => {
-    if (stage) return;
-    setStage(1);
-    setTimeout(() => { setStage(2); onOpen(); }, 1900);
+/* ---------- Abertura ---------- */
+function Intro({ onDone }) {
+  const [out, setOut] = useState(false);
+  const close = useCallback(() => setOut(true), []);
+  useEffect(() => { const t = setTimeout(close, 2800); return () => clearTimeout(t); }, [close]);
+  useEffect(() => { if (out) { const t = setTimeout(onDone, 650); return () => clearTimeout(t); } }, [out, onDone]);
+  return (
+    <div className={`intro${out ? ' done' : ''}`} onClick={close}>
+      <i className="i-rays" aria-hidden="true" />
+      <div className="intro-in">
+        <SeloCanvas className="intro-selo" speed={1.6} />
+        <p className="intro-name">ABT Restaurante</p>
+        <span className="intro-line" aria-hidden="true" />
+        <p className="intro-sub">Natal · Passagem de Ano</p>
+      </div>
+      <button type="button" className="skip" onClick={close}>Saltar</button>
+    </div>
+  );
+}
+
+/* ---------- Luzes desfocadas (bokeh) sobre o vídeo ---------- */
+function Bokeh() {
+  const ref = useRef();
+  useEffect(() => {
+    const c = ref.current, x = c.getContext('2d');
+    let w, h, raf, dots;
+    const size = () => {
+      const r = Math.min(devicePixelRatio || 1, 2);
+      w = c.width = c.offsetWidth * r; h = c.height = c.offsetHeight * r;
+      dots = Array.from({ length: 26 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (6 + Math.random() * 26) * r, v: (0.1 + Math.random() * 0.35) * r, a: 0.08 + Math.random() * 0.22, p: Math.random() * 6, warm: Math.random() < 0.6 }));
+    };
+    size(); addEventListener('resize', size);
+    const draw = (t) => {
+      x.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        d.y -= d.v; if (d.y < -d.r * 2) { d.y = h + d.r; d.x = Math.random() * w; }
+        const a = d.a * (0.7 + 0.3 * Math.sin(t / 900 + d.p));
+        const g = x.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);
+        g.addColorStop(0, d.warm ? `rgba(255,176,102,${a})` : `rgba(255,243,220,${a})`);
+        g.addColorStop(0.6, d.warm ? `rgba(247,128,30,${a * 0.5})` : `rgba(255,243,220,${a * 0.4})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, d.r, 0, 6.283); x.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+  }, []);
+  return <canvas ref={ref} className="fx" aria-hidden="true" />;
+}
+
+/* ---------- Título letra a letra ---------- */
+function Letters({ text, play }) {
+  let i = 0;
+  return text.split('\n').map((line, l) => (
+    <span key={l} className="ln">
+      {line.split(' ').map((word, wi) => (
+        <span key={wi}>
+          <span className="w">{[...word].map((ch) => <span key={i} className={`ch${play ? ' on' : ''}`} style={{ '--i': i++ }}>{ch}</span>)}</span>
+          {' '}
+        </span>
+      ))}
+    </span>
+  ));
+}
+
+/* ---------- 1. Topo com o vídeo ---------- */
+function Hero({ guest, play }) {
+  const now = useNow(60000);
+  const next = now < new Date(EVENTS.natal.at).getTime() ? EVENTS.natal : EVENTS['ano-novo'];
+  const mobile = useMemo(() => matchMedia('(max-width: 820px)').matches, []);
+  return (
+    <section id="inicio" className="hero">
+      <div className="hero-media">
+        <video src={mobile ? './video/homepage-mobile.mp4' : './video/homepage.mp4'} poster="./video/homepage-poster.webp" muted autoPlay loop playsInline preload="auto" />
+        <Bokeh />
+      </div>
+      <div className="hero-shade" />
+      <div className={`hero-txt${play ? ' play' : ''}`}>
+        {guest && <p className="greet">{guest}, tenho um convite especial para si.</p>}
+        <p className="ed-tag">ABT Restaurante convida</p>
+        <h1 className="hero-title"><Letters text={'A nossa mesa\nde festa.'} play={play} /></h1>
+        <p className="hero-sub">Véspera de Natal e Passagem de Ano à mesa connosco, com a cozinha da casa.</p>
+        <p className="smallcd">{next.title} · {daysText(next.at, now)}</p>
+        <div className="hero-cta">
+          <button type="button" className="btn btn-accent" onClick={() => go('reservar')}>Reservar a minha mesa</button>
+          <button type="button" className="btn btn-ghost" onClick={() => go('festas')}>Descobrir</button>
+        </div>
+      </div>
+      <button type="button" className="cue" aria-label="Descobrir as festas" onClick={() => go('festas')}><i /></button>
+    </section>
+  );
+}
+
+/* ---------- Cabeçalho de secção ---------- */
+function SecHead({ eyebrow, title, text }) {
+  return (
+    <motion.header className="sec-h" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.6 }}>
+      <motion.p className="eyebrow" variants={{ hidden: { opacity: 0, letterSpacing: '0.6em' }, show: { opacity: 1, letterSpacing: '0.22em', transition: { duration: 1.2, ease: EASE } } }}>{eyebrow}</motion.p>
+      <h2>
+        {title.split(' ').map((w, i) => (
+          <motion.span key={i} className="w" variants={{ hidden: { opacity: 0, y: '0.7em', rotateX: -60 }, show: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.9, ease: EASE, delay: 0.1 + i * 0.07 } } }}>{w}&nbsp;</motion.span>
+        ))}
+      </h2>
+      {text && <motion.p className="sec-p" variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 0.8, y: 0, transition: { duration: 0.8, delay: 0.3 } } }}>{text}</motion.p>}
+    </motion.header>
+  );
+}
+
+/* ---------- 2. As festas ---------- */
+function EventCard({ id, i, onOpen, setMood }) {
+  const e = EVENTS[id];
+  const now = useNow(60000);
+  const ref = useRef();
+  const tilt = (ev) => {
+    if (ev.pointerType !== 'mouse') return;
+    const r = ref.current.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+    ref.current.style.setProperty('--ry', `${x * 10}deg`); ref.current.style.setProperty('--rx', `${-y * 8}deg`);
   };
+  const reset = () => { ref.current.style.setProperty('--ry', '0deg'); ref.current.style.setProperty('--rx', '0deg'); };
+  return (
+    <motion.div className="ev-wrap"
+      initial={{ opacity: 0, y: 40, clipPath: 'inset(14% 8% 14% 8% round 22px)' }}
+      whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)' }}
+      viewport={{ once: true, amount: 0.35 }} transition={{ duration: 1.2, ease: EASE, delay: i * 0.12 }}
+      onViewportEnter={() => setMood(e.mood)}>
+      <button ref={ref} type="button" className={`ev-card mood-${e.mood}`} onClick={() => onOpen(id)} aria-haspopup="dialog" onPointerMove={tilt} onPointerLeave={reset} style={{ '--d': i }}>
+        <img src={`./cardapio/${e.img}.webp`} alt="" loading="lazy" />
+        <span className="ev-shade" />
+        <span className="ev-txt">
+          <span className="status">Detalhes em breve</span>
+          <strong>{e.title}</strong>
+          <small>{e.when} · {daysText(e.at, now)}</small>
+          <span className="ev-more">Ver detalhes</span>
+        </span>
+      </button>
+    </motion.div>
+  );
+}
+
+function Festas({ onOpen, setMood }) {
+  return (
+    <section id="festas" className="sec">
+      <SecHead eyebrow="As festas" title="Escolha a sua noite" text="Duas noites à mesa connosco. Toque num cartão para ver os detalhes." />
+      <div className="ev-grid">
+        {Object.keys(EVENTS).map((id, i) => <EventCard key={id} id={id} i={i} onOpen={onOpen} setMood={setMood} />)}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Painel de detalhes da festa ---------- */
+function Sheet({ id, onClose, onReserve, onInvite }) {
+  const e = id && EVENTS[id];
+  const now = useNow(1000);
+  useEffect(() => {
+    if (!id) return;
+    document.body.style.overflow = 'hidden';
+    const k = (ev) => ev.key === 'Escape' && onClose();
+    addEventListener('keydown', k);
+    return () => { document.body.style.overflow = ''; removeEventListener('keydown', k); };
+  }, [id, onClose]);
+  const x = e && left(e.at, now);
+  const items = e ? [
+    <span className="status">Detalhes em breve</span>,
+    <h2>{e.title}</h2>,
+    <p className="when">{e.when} de 2026</p>,
+    x ? (
+      <div className="bigcd" aria-live="off">
+        {[[x.d, 'dias'], [pad(x.h), 'horas'], [pad(x.m), 'min'], [pad(x.s), 'seg']].map(([v, l]) => (
+          <div key={l}>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.b key={v} initial={{ y: -14, rotateX: 80, opacity: 0.2 }} animate={{ y: 0, rotateX: 0, opacity: 1 }} transition={{ duration: 0.45, ease: EASE }}>{v}</motion.b>
+            </AnimatePresence>
+            <small>{l}</small>
+          </div>
+        ))}
+      </div>
+    ) : <p className="cd">É hoje</p>,
+    <p className="lead">{e.lead}</p>,
+    <h3>Programa</h3>,
+    <p className="muted">O programa e a ementa da noite serão anunciados em breve.</p>,
+    <dl className="facts">{FACTS.map(([k, v]) => <div key={k} className="kv"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>,
+    <div className="sheet-cta">
+      <button type="button" className="btn btn-accent" onClick={() => onReserve(id)}>Reservar esta noite</button>
+      <button type="button" className="btn btn-ghost" onClick={() => onInvite(id)}>Convidar amigos</button>
+    </div>,
+  ] : [];
   return (
     <AnimatePresence>
-      {stage < 2 && (
-        <motion.div className="env-screen" exit={{ opacity: 0, transition: { duration: 0.7 } }}>
-          <Lights count={26} />
-          <motion.p className="env-kicker" initial={{ opacity: 0, y: -10 }} animate={{ opacity: stage ? 0 : 1, y: 0 }} transition={{ delay: 0.4 }}>Tem um convite</motion.p>
-          <motion.div className="env" initial={{ y: 60, opacity: 0, rotate: -3 }} animate={{ y: stage ? 40 : 0, opacity: 1, rotate: 0 }} transition={{ duration: 1, ease: EASE }}>
-            <div className="env-back" />
-            <motion.div className="env-card" animate={{ y: stage ? '-62%' : '0%' }} transition={{ delay: 0.75, duration: 1, ease: EASE }}>
-              <span>ABT Restaurante</span>
-              <b>Natal &amp; Ano Novo</b>
+      {e && (
+        <motion.div className="sheet" role="dialog" aria-modal="true" aria-label={e.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="sheet-scrim" onClick={onClose} />
+          <motion.div className="sheet-panel" initial={{ y: '100%', scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: '100%' }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
+            <button type="button" className="close" onClick={onClose} autoFocus>Fechar</button>
+            <div className="sheet-media"><img src={`./cardapio/${e.img}.webp`} alt="" /></div>
+            <motion.div className="sheet-body" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } }}>
+              {items.map((el, i) => <motion.div key={i} className="sb-item" variants={{ h: { opacity: 0, y: 16 }, s: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}>{el}</motion.div>)}
             </motion.div>
-            <div className="env-front"><span className="env-to">Para: <b>{guest || 'si'}</b></span></div>
-            <motion.div className="env-flap" animate={{ rotateX: stage ? 180 : 0, zIndex: stage ? 1 : 4 }} transition={{ delay: 0.35, duration: 0.7, ease: EASE }} />
-            <motion.button className="env-seal" onClick={open} aria-label="Abrir o convite" animate={{ scale: stage ? 0 : 1, opacity: stage ? 0 : 1 }} transition={{ duration: 0.4 }}>
-              <SeloCanvas className="seal-3d" speed={0.9} />
-            </motion.button>
           </motion.div>
-          <motion.button className="btn env-btn" onClick={open} initial={{ opacity: 0 }} animate={{ opacity: stage ? 0 : 1 }} transition={{ delay: 1 }}>Abrir o convite</motion.button>
         </motion.div>
       )}
     </AnimatePresence>
   );
 }
 
-/* luzes douradas a flutuar */
-function Lights({ count = 30 }) {
-  const dots = useMemo(() => Array.from({ length: count }, (_, i) => ({
-    x: (i * 37) % 100, y: (i * 53) % 100, s: 3 + ((i * 7) % 9), d: 4 + ((i * 11) % 7), delay: (i % 9) * 0.6,
-  })), [count]);
+/* ---------- Stories (pratos e casa) ---------- */
+function Stories({ items, label, dur = 5200 }) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const ref = useRef();
+  useEffect(() => {
+    const io = new IntersectionObserver(([en]) => setVisible(en.isIntersecting), { threshold: 0.5 });
+    io.observe(ref.current); return () => io.disconnect();
+  }, []);
+  const running = visible && !paused;
+  const d = items[i].dur || dur;
+  const vids = useRef([]);
+  const mobile = useMemo(() => matchMedia('(max-width: 820px)').matches, []);
+  useEffect(() => {
+    if (!running) return;
+    const t = setTimeout(() => setI((n) => (n + 1) % items.length), d);
+    return () => clearTimeout(t);
+  }, [i, running, items.length, d]);
+  // O vídeo do story activo recomeça do início e pára quando sai de cena
+  useEffect(() => {
+    vids.current.forEach((v, k) => { if (!v) return; if (k === i && running) { if (v.dataset.i !== String(i)) { v.currentTime = 0; v.dataset.i = String(i); } v.play().catch(() => {}); } else { v.pause(); if (k !== i) delete v.dataset.i; } });
+  }, [i, running]);
+  const prev = () => setI((n) => (n - 1 + items.length) % items.length);
+  const next = () => setI((n) => (n + 1) % items.length);
   return (
-    <div className="lights" aria-hidden="true">
-      {dots.map((p, i) => <i key={i} style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.s, height: p.s, animationDuration: `${p.d}s`, animationDelay: `${p.delay}s` }} />)}
+    <div className="stories" ref={ref} aria-roledescription="carrossel" aria-label={label}
+      onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerCancel={() => setPaused(false)} onPointerLeave={() => setPaused(false)}>
+      <div className="bars" aria-hidden="true">
+        {items.map((_, k) => (
+          <i key={k} className={k < i ? 'done' : ''}>
+            {k === i && <b key={`run-${i}`} className="run" style={{ animationDuration: `${d}ms`, animationPlayState: running ? 'running' : 'paused' }} />}
+          </i>
+        ))}
+      </div>
+      {items.map((s, k) => (
+        <div key={k} className={`story${k === i ? ' on' : ''}`} aria-hidden={k !== i}>
+          {s.video
+            ? <video ref={(el) => (vids.current[k] = el)} src={mobile ? './video/homepage-mobile.mp4' : './video/homepage.mp4'} poster={s.src} muted playsInline preload="metadata" aria-label={s.title} />
+            : <img src={s.src} alt={s.title} loading="lazy" style={{ objectPosition: s.pos || '50% 50%' }} />}
+          <div className="story-cap">
+            <span className="tag">{s.tag}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        </div>
+      ))}
+      <button type="button" className="tap tap-prev" aria-label="Anterior" onClick={prev} />
+      <button type="button" className="tap tap-next" aria-label="Seguinte" onClick={next} />
     </div>
   );
 }
 
-/* ---------- 2. Abertura do convite ---------- */
-function Intro({ guest, ready }) {
-  return (
-    <section className="intro">
-      <Lights count={34} />
-      <motion.div className="intro-copy" initial="hidden" animate={ready ? 'show' : 'hidden'} variants={stagger}>
-        <motion.div variants={up}><SeloCanvas className="intro-selo" speed={0.6} /></motion.div>
-        <motion.p variants={up} className="eyebrow">{guest ? `${guest}, é` : 'É'} com alegria que</motion.p>
-        <motion.h1 variants={up}>o ABT Restaurante conta consigo para celebrar connosco.</motion.h1>
-        <motion.p variants={up} className="intro-nights"><span>Véspera de Natal</span><i>·</i><span>Passagem de Ano</span></motion.p>
-        <motion.p variants={up} className="muted">Desça para conhecer a casa.</motion.p>
-      </motion.div>
-      <span className="scroll-hint" aria-hidden="true"><i /></span>
-    </section>
-  );
-}
-
-/* ---------- 3. A casa, em vídeo guiado pelo scroll ---------- */
-function Caption({ vt, at, children }) {
-  const [a, b] = at;
-  const o = useTransform(vt, [a, a + 0.5, b - 0.5, b], [0, 1, 1, 0]);
-  const y = useTransform(vt, [a, b], [24, -24]);
-  return <motion.div className="cap" style={{ opacity: o, y }}>{children}</motion.div>;
-}
-
-function Casa() {
-  const ref = useRef(), video = useRef();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const vt = useMotionValue(0);
-  useEffect(() => {
-    const v = video.current;
-    const src = matchMedia('(max-width: 820px)').matches ? './video/homepage-mobile.mp4' : './video/homepage.mp4';
-    let url, alive = true;
-    v.addEventListener('loadeddata', () => v.play().then(() => v.pause()).catch(() => {}), { once: true });
-    fetch(src).then((r) => r.blob()).then((b) => { if (alive) { url = URL.createObjectURL(b); v.src = url; } }).catch(() => { if (alive) v.src = src; });
-    let raf, cur = 0;
-    const tick = () => {
-      const D = v.duration || 16;
-      const target = clamp(scrollYProgress.get()) * (D - 0.05);
-      cur += (target - cur) * 0.18;
-      if (v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - cur) > 0.015) v.currentTime = cur;
-      vt.set(cur);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { alive = false; cancelAnimationFrame(raf); if (url) URL.revokeObjectURL(url); };
-  }, []);
-  const fadeIn = useTransform(scrollYProgress, [0, 0.06], [1, 0]);
-  const fadeOut = useTransform(scrollYProgress, [0.93, 1], [0, 1]);
-  return (
-    <section ref={ref} className="casa" aria-label="Conheça o restaurante">
-      <div className="casa-pin">
-        <video ref={video} className="casa-video" muted playsInline preload="auto" poster="./video/homepage-poster.webp" aria-hidden="true" tabIndex={-1} />
-        <div className="casa-shade" />
-        <Caption vt={vt} at={[-1, 3]}><p className="eyebrow">Conheça a casa</p><h2>A nossa porta está aberta.</h2></Caption>
-        <Caption vt={vt} at={[3.2, 6.4]}><h2>Aqui recebemos como em família.</h2></Caption>
-        <Caption vt={vt} at={[6.6, 11.6]}><h2>Uma sala acolhedora e um balcão à sua espera.</h2></Caption>
-        <Caption vt={vt} at={[11.8, 17]}><h2>Pratos da terra, servidos à mesa.</h2></Caption>
-        <motion.div className="casa-fade top" style={{ opacity: fadeIn }} />
-        <motion.div className="casa-fade" style={{ opacity: fadeOut }} />
-      </div>
-    </section>
-  );
-}
-
-/* ---------- 4. As duas noites ---------- */
-function useCountdown(at) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  const ms = Math.max(0, new Date(at).getTime() - now);
-  return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60, done: ms === 0 };
-}
-
-function addToCalendar(n) {
-  const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ABT Restaurante//Convite//PT', 'BEGIN:VEVENT',
-    `UID:${n.id}-2026@abt-restaurante`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
-    `DTSTART;VALUE=DATE:${n.ics[0]}`, `DTEND;VALUE=DATE:${n.ics[1]}`,
-    `SUMMARY:${n.title} no ABT Restaurante`, 'DESCRIPTION:Hora\\, ementa e morada a confirmar pelo restaurante.',
-    'END:VEVENT', 'END:VCALENDAR',
-  ].join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  a.download = `abt-restaurante-${n.id}.ics`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-
-function NightCard({ n, i }) {
-  const c = useCountdown(n.at);
-  return (
-    <motion.article className={`night ${n.id}`} initial={{ opacity: 0, rotateY: i ? -35 : 35, y: 60 }} whileInView={{ opacity: 1, rotateY: 0, y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 1.1, ease: EASE }}>
-      {n.id === 'ano-novo' ? <Confetti /> : <Lights count={18} />}
-      <div className="night-date"><b>{n.day}</b><span>{n.month}</span></div>
-      <h3>{n.title}</h3>
-      <p className="night-day">{n.date}</p>
-      <p className="night-line">{n.line}</p>
-      <div className="count" role="timer" aria-label={`Faltam ${c.d} dias e ${c.h} horas`}>
-        {[[c.d, 'dias'], [c.h, 'horas'], [c.m, 'min'], [c.s, 'seg']].map(([v, l]) => (
-          <div key={l}><b>{String(v).padStart(2, '0')}</b><span>{l}</span></div>
-        ))}
-      </div>
-      <dl>{DETAILS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <button className="btn ghost small" onClick={() => addToCalendar(n)}>Guardar no calendário</button>
-    </motion.article>
-  );
-}
-
-function Confetti() {
-  const bits = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: (i * 41) % 100, d: 5 + (i % 5), delay: (i % 7) * 0.7, r: (i * 47) % 360, c: ['#F7801E', '#FFD873', '#FFFFFF'][i % 3] })), []);
-  return <div className="confetti" aria-hidden="true">{bits.map((b, i) => <i key={i} style={{ left: `${b.x}%`, background: b.c, animationDuration: `${b.d}s`, animationDelay: `${b.delay}s`, transform: `rotate(${b.r}deg)` }} />)}</div>;
-}
-
-function Nights() {
-  return (
-    <section className="nights" id="noites">
-      <motion.div className="sec-head" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.5 }} variants={stagger}>
-        <motion.p variants={up} className="eyebrow">Duas noites para celebrar</motion.p>
-        <motion.h2 variants={up}>Escolha a sua noite.<br />Ou venha às duas.</motion.h2>
-      </motion.div>
-      <div className="night-grid">{NIGHTS.map((n, i) => <NightCard key={n.id} n={n} i={i} />)}</div>
-    </section>
-  );
-}
-
-/* ---------- 5. Os pratos, a arrastar ---------- */
-/* ---------- 6. Reserva e partilha ---------- */
-function Reserva({ guest }) {
-  const [night, setNight] = useState('natal');
-  const [people, setPeople] = useState(2);
-  const [copied, setCopied] = useState(false);
-  const share = async () => {
-    const url = location.href.split('#')[0];
-    const data = { title: 'Convite ABT Restaurante', text: 'Véspera de Natal e Passagem de Ano no ABT Restaurante.', url };
-    try {
-      if (navigator.share) await navigator.share(data);
-      else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); }
-    } catch { /* partilha cancelada */ }
+/* ---------- 3. Convidar ---------- */
+const DEFAULT_MSG = 'Vamos celebrar juntos no ABT Restaurante?';
+function Convidar({ night, setNight }) {
+  const [guest, setGuest] = useState('');
+  const [msg, setMsg] = useState(DEFAULT_MSG);
+  const [flip, setFlip] = useState(0);
+  const card = useRef();
+  const e = EVENTS[night];
+  useEffect(() => { setFlip((f) => f + 1); }, [night]);
+  const move = (ev) => {
+    if (ev.pointerType !== 'mouse') return;
+    const r = card.current.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    card.current.style.setProperty('--gx', `${x * 100}%`); card.current.style.setProperty('--gy', `${y * 100}%`);
+    card.current.style.setProperty('--ry', `${(x - 0.5) * 12}deg`); card.current.style.setProperty('--rx', `${(0.5 - y) * 10}deg`);
+  };
+  const reset = () => { card.current.style.setProperty('--ry', '0deg'); card.current.style.setProperty('--rx', '0deg'); };
+  const send = (ev) => {
+    ev.preventDefault();
+    const name = guest.trim().slice(0, 40);
+    const text = `${name ? `${name}, ` : ''}${msg.trim()}\n\n${e.title} · ${e.when}\nABT Restaurante\n\n${inviteUrl(name)}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   };
   return (
-    <section className="reserva" id="reserva">
-      <motion.div className="res-card" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={stagger}>
-        <motion.h2 variants={up}>Reserve o seu lugar{guest ? `, ${guest}` : ''}.</motion.h2>
-        <motion.div variants={up} className="seg" role="radiogroup" aria-label="Noite">
-          {NIGHTS.map((n) => (
-            <button key={n.id} role="radio" aria-checked={night === n.id} className={night === n.id ? 'on' : ''} onClick={() => setNight(n.id)}>
-              {night === n.id && <motion.i layoutId="seg" className="seg-bg" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-              <span>{n.day} dez · {n.title}</span>
-            </button>
-          ))}
-        </motion.div>
-        <motion.div variants={up} className="people">
-          <span>Pessoas</span>
-          <button onClick={() => setPeople((p) => Math.max(1, p - 1))} aria-label="Menos uma pessoa">−</button>
-          <motion.b key={people} initial={{ y: -12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} aria-live="polite">{people}</motion.b>
-          <button onClick={() => setPeople((p) => Math.min(20, p + 1))} aria-label="Mais uma pessoa">+</button>
-        </motion.div>
-        <motion.button variants={up} className="btn big" aria-disabled="true" title="Contacto de reservas a indicar">Pedir reserva pelo WhatsApp</motion.button>
-        <motion.p variants={up} className="note">O contacto de reservas será indicado em breve. Nessa altura, este botão abre o WhatsApp com a noite e o número de pessoas já escritos.</motion.p>
-        <motion.button variants={up} className="btn ghost" onClick={share}>{copied ? 'Ligação copiada' : 'Partilhar o convite'}</motion.button>
-      </motion.div>
-      <footer className="foot">
-        <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" />
-        <span>Feito por ABT Studio</span>
-      </footer>
+    <section id="convidar" className="sec">
+      <SecHead eyebrow="Convidar" title="Quem vem consigo?" text="Escreva o nome, veja o convite e envie-o pelo WhatsApp." />
+      <form className="card form" onSubmit={send} autoComplete="off">
+        <label>Nome do convidado<input value={guest} onChange={(x) => setGuest(x.target.value)} maxLength={40} placeholder="Ex.: Marta" required /></label>
+        <label>Mensagem<textarea value={msg} onChange={(x) => setMsg(x.target.value)} rows={3} maxLength={220} /></label>
+        <label>Noite<select value={night} onChange={(x) => setNight(x.target.value)}>{Object.entries(EVENTS).map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</select></label>
+        <div className="ic-wrap">
+          <div key={flip} ref={card} className={`invite-card${flip > 1 ? ' flip' : ''}`} onPointerMove={move} onPointerLeave={reset}>
+            <img src={`./cardapio/${e.img}-m.webp`} alt="" />
+            <img className="ic-selo" src="./kit/selo-cor.svg" alt="" />
+            <div className="ic-txt">
+              <p className="ic-to">Para <b key={guest}>{guest.trim() || '…'}</b></p>
+              <p className="ic-msg">{msg}</p>
+              <p className="ic-ev">{e.title}</p>
+              <p className="ic-when">{e.when} de 2026</p>
+              <p className="ic-place">ABT Restaurante</p>
+            </div>
+          </div>
+        </div>
+        <button className="btn btn-accent btn-wa" type="submit">Enviar convite pelo WhatsApp</button>
+      </form>
     </section>
   );
 }
 
+/* ---------- 4. Reservar ---------- */
+function Reservar({ night, setNight, guest }) {
+  const [people, setPeople] = useState(2);
+  const [name, setName] = useState(guest);
+  const ready = !!WA_RESTAURANTE;
+  const send = (ev) => {
+    ev.preventDefault();
+    if (!ready) return;
+    const e = EVENTS[night];
+    const text = `Olá! Gostaria de reservar mesa para a ${e.title} (${e.when}), para ${people} ${people === 1 ? 'pessoa' : 'pessoas'}. Nome: ${name.trim()}.`;
+    window.open(`https://wa.me/${WA_RESTAURANTE}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  };
+  return (
+    <section id="reservar" className="sec">
+      <SecHead eyebrow="Reservar" title="Peça a sua mesa" text="O pedido segue pelo WhatsApp para o ABT Restaurante, que confirma a disponibilidade." />
+      <form className="card form" onSubmit={send} autoComplete="on">
+        <div className="seg" role="radiogroup" aria-label="Noite">
+          {Object.entries(EVENTS).map(([k, v]) => (
+            <button key={k} type="button" role="radio" aria-checked={night === k} className={night === k ? 'on' : ''} onClick={() => setNight(k)}>
+              {night === k && <motion.i layoutId="seg" className="seg-pill" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+              <span>{v.title}</span>
+            </button>
+          ))}
+        </div>
+        <div className="people">
+          <span>Número de pessoas</span>
+          <div className="stepper">
+            <button type="button" onClick={() => setPeople((p) => Math.max(1, p - 1))} aria-label="Menos uma pessoa">−</button>
+            <AnimatePresence mode="popLayout" initial={false}><motion.b key={people} initial={{ y: -12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }}>{people}</motion.b></AnimatePresence>
+            <button type="button" onClick={() => setPeople((p) => Math.min(20, p + 1))} aria-label="Mais uma pessoa">+</button>
+          </div>
+        </div>
+        <label>O seu nome<input value={name} onChange={(x) => setName(x.target.value)} autoComplete="name" maxLength={60} required /></label>
+        <button className="btn btn-accent btn-wa" type="submit" aria-disabled={!ready}>Pedir reserva pelo WhatsApp</button>
+        {!ready && <p className="note">O contacto de reservas será indicado em breve. Nessa altura, este botão abre o WhatsApp com a noite, o número de pessoas e o seu nome já escritos.</p>}
+      </form>
+    </section>
+  );
+}
+
+/* ---------- Página ---------- */
 function Convite() {
-  const guest = useMemo(() => (new URLSearchParams(location.search).get('para') || '').trim().slice(0, 40), []);
-  const [opened, setOpened] = useState(false);
   const reduce = useReducedMotion();
-  useEffect(() => { document.body.style.overflow = opened ? '' : 'hidden'; }, [opened]);
-  useEffect(() => { if (reduce) setOpened(true); }, []);
+  const guest = useMemo(guestFromUrl, []);
+  const [intro, setIntro] = useState(() => { try { return !reduce && !sessionStorage.getItem('abt-intro'); } catch { return !reduce; } });
+  const [play, setPlay] = useState(!intro);
+  const [solid, setSolid] = useState(false);
+  const [mood, setMood] = useState('natal');
+  const [sheet, setSheet] = useState(null);
+  const [night, setNight] = useState('natal');
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+
+  const endIntro = useCallback(() => { setIntro(false); setPlay(true); try { sessionStorage.setItem('abt-intro', '1'); } catch { /* sem armazenamento */ } }, []);
+  useEffect(() => { const f = () => setSolid(scrollY > 60); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
+  useEffect(() => { document.body.style.overflow = intro ? 'hidden' : ''; }, [intro]);
+
+  const toReserve = (id) => { setNight(id); setSheet(null); setTimeout(() => go('reservar'), 250); };
+  const toInvite = (id) => { setNight(id); setSheet(null); setTimeout(() => go('convidar'), 250); };
+
   return (
     <>
-      {!reduce && <Envelope guest={guest} onOpen={() => setOpened(true)} />}
+      {intro && <Intro onDone={endIntro} />}
+      <div className={`mood mood-${mood}`} aria-hidden="true"><i className="m-natal" /><i className="m-ano-novo" /></div>
+      <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true" />
+      <header className={`top${solid ? ' solid' : ''}`}>
+        <button type="button" className="brand" onClick={() => go('inicio')}><img src="./kit/selo-cor.svg" alt="" className="top-logo" /><span>ABT Restaurante</span></button>
+        <span className="top-ev">24 e 31 de dezembro · <b>Detalhes em breve</b></span>
+      </header>
       <main>
-        <Intro guest={guest} ready={opened} />
-        <Casa />
-        {reduce ? <MesaEstatica /> : <MesaImersiva />}
-        <Nights />
-        <Reserva guest={guest} />
+        <Hero guest={guest} play={play} />
+        <Festas onOpen={setSheet} setMood={setMood} />
+        <div id="menu">{reduce ? <MesaEstatica /> : <MesaImersiva />}</div>
+        <section id="casa" className="sec">
+          <SecHead eyebrow="O seu lugar" title="Onde vai celebrar" />
+          <Stories items={CASA} label="A casa" dur={4600} />
+        </section>
+        <Convidar night={night} setNight={setNight} />
+        <Reservar night={night} setNight={setNight} guest={guest} />
       </main>
+      <footer className="foot">
+        <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" className="foot-logo" />
+        <p className="foot-name">Até já, à mesa.</p>
+        <p className="legal">Esta página não usa cookies nem guarda dados pessoais.</p>
+        <p className="powered">Feito por ABT Studio</p>
+      </footer>
+      <nav className="bar" aria-label="Navegação">
+        <button type="button" onClick={() => go('inicio')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" /></svg>Início</button>
+        <button type="button" onClick={() => go('festas')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.6-.8z" /></svg>Festas</button>
+        <button type="button" onClick={() => go('menu')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11" /></svg>Menu</button>
+        <button type="button" onClick={() => go('casa')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M10 20v-6h4v6" /></svg>A casa</button>
+        <button type="button" className="bar-cta" onClick={() => go('reservar')}>Reservar</button>
+      </nav>
+      <Sheet id={sheet} onClose={() => setSheet(null)} onReserve={toReserve} onInvite={toInvite} />
     </>
   );
 }
