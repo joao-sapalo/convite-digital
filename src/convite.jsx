@@ -5,7 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { Selo } from './Logos.jsx';
-import { DISHES } from './menu-data.js';
+import { MesaImersiva, MesaEstatica } from './MesaImersiva.jsx';
 import './convite.css';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -215,35 +215,6 @@ function Nights() {
 }
 
 /* ---------- 5. Os pratos, a arrastar ---------- */
-function Pratos() {
-  const wrap = useRef(), track = useRef();
-  const [limit, setLimit] = useState(0);
-  useEffect(() => {
-    const f = () => setLimit(Math.max(0, track.current.scrollWidth - wrap.current.clientWidth));
-    f(); addEventListener('resize', f); return () => removeEventListener('resize', f);
-  }, []);
-  const list = DISHES.filter((d) => d.id !== 'hamburguer');
-  return (
-    <section className="pratos">
-      <motion.div className="sec-head" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.5 }} variants={stagger}>
-        <motion.p variants={up} className="eyebrow">À mesa</motion.p>
-        <motion.h2 variants={up}>Os sabores da nossa cozinha.</motion.h2>
-        <motion.p variants={up} className="muted">Arraste para ver. A ementa das noites de festa será anunciada em breve.</motion.p>
-      </motion.div>
-      <div className="pr-wrap" ref={wrap}>
-        <motion.div className="pr-track" ref={track} drag="x" dragConstraints={{ left: -limit, right: 0 }} dragElastic={0.08}>
-          {list.map((d, i) => (
-            <motion.figure key={d.id} className="pr" initial={{ opacity: 0, y: 40, rotate: i % 2 ? 2 : -2 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.8, ease: EASE }}>
-              <img src={`./menu/${d.id}-p.webp`} alt={d.name} draggable="false" />
-              <figcaption>{d.name}</figcaption>
-            </motion.figure>
-          ))}
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- 6. Reserva e partilha ---------- */
 function Reserva({ guest }) {
   const [night, setNight] = useState('natal');
@@ -299,8 +270,8 @@ function Convite() {
       <main>
         <Intro guest={guest} ready={opened} />
         <Casa />
+        {reduce ? <MesaEstatica /> : <MesaImersiva />}
         <Nights />
-        <Pratos />
         <Reserva guest={guest} />
       </main>
     </>
