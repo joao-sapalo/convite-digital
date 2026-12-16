@@ -8,8 +8,8 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { Selo } from './Logos.jsx';
 import { MesaImersiva, MesaEstatica } from './MesaImersiva.jsx';
-import { THEMES, COMIDAS, ICONS } from './festas-data.jsx';
-import { Arvore, Gorro, Bolas, Presentes, Azevinho, Luzes } from './NatalDeco.jsx';
+import { THEMES, COMIDAS } from './festas-data.jsx';
+import { Arvore, Gorro, Bolas, Presentes, Luzes } from './NatalDeco.jsx';
 import './convite.css';
 
 const EASE = [0.2, 0.8, 0.2, 1];
@@ -21,7 +21,7 @@ const WA_RESTAURANTE = '';
 const EVENTS = {
   natal: {
     title: 'Véspera de Natal', when: 'Quinta-feira, 24 de dezembro', at: '2026-12-24T00:00:00+01:00',
-    img: 'peixe-grelhado', mood: 'natal',
+    img: 'peru-assado', mood: 'natal',
     lead: 'Uma mesa posta para quem mais gosta. Venha cear connosco na noite de consoada.',
   },
   'ano-novo': {
@@ -266,13 +266,11 @@ function Comidas({ theme, setTheme }) {
       <AnimatePresence mode="wait">
         <motion.ul key={theme} className="food-grid" initial="h" animate="s" exit="x" variants={{ s: { transition: { staggerChildren: 0.08 } } }}>
           {list.map((f) => (
-            <motion.li key={f.name} className={`food${f.photo ? ' food-photo' : ''}${f.wide ? ' food-wide' : ''}`}
+            <motion.li key={f.name} className={`food food-photo${f.feature ? ' food-feature' : ''}`}
               variants={{ h: { opacity: 0, y: 26, rotateX: -18 }, s: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.7, ease: EASE } }, x: { opacity: 0, y: -14, transition: { duration: 0.25 } } }}>
-              {f.photo
-                ? <img src={f.photo} alt="" loading="lazy" />
-                : <svg className="food-ico" viewBox="0 0 64 64" aria-hidden="true">{ICONS[f.icon]}</svg>}
+              <img src={f.photo} alt={f.name} loading="lazy" style={f.pos ? { objectPosition: f.pos } : undefined} />
               <div className="food-txt">
-                {f.house && <span className="tag">Na nossa cozinha</span>}
+                <span className="tag">{f.house ? 'Na nossa cozinha' : theme === 'natal' ? 'Tradição de Natal' : 'Tradição de festa'}</span>
                 <h3>{f.name}</h3>
                 <p>{f.text}</p>
               </div>
@@ -320,7 +318,7 @@ function EventCard({ id, i, onOpen, setMood }) {
       <button ref={ref} type="button" className={`ev-card mood-${e.mood}`} onClick={() => onOpen(id)} aria-haspopup="dialog" onPointerMove={tilt} onPointerLeave={reset} style={{ '--d': i }}>
         <img src={`./cardapio/${e.img}.webp`} alt="" loading="lazy" />
         <span className="ev-shade" />
-        {id === 'natal' && <><Luzes className="ev-luzes" n={12} /><Azevinho className="ev-azevinho" /></>}
+        {id === 'natal' && <Luzes className="ev-luzes" n={12} />}
         <span className="ev-txt">
           <span className="status">Detalhes em breve</span>
           <strong>{e.title}</strong>
