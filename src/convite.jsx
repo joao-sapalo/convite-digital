@@ -13,10 +13,14 @@ import './convite.css';
 
 const EASE = [0.2, 0.8, 0.2, 1];
 
-/** Número de WhatsApp do restaurante (formato 244XXXXXXXXX). Por indicar: até lá, o pedido de reserva fica desligado. */
-const WA_RESTAURANTE = '';
+/** WhatsApp do restaurante (formato 244XXXXXXXXX): recebe os pedidos de reserva. */
+const WA_RESTAURANTE = '244950927501';
+const WA_LEGIVEL = '950 927 501';
+/** Localização indicada pelo restaurante. O mapa abre uma pesquisa (sem coordenadas inventadas). */
+const LOCAL = { zona: 'Bairro Azul, Luanda', ref: 'Perto da EasyDNA Angola' };
+const MAPA = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('EasyDNA Angola, Bairro Azul, Luanda')}`;
 
-// Datas confirmadas. Hora, ementa, preço e contacto ainda não foram dados: ficam "a indicar".
+// Datas confirmadas. Hora, ementa e preço ainda não foram dados: ficam "a indicar".
 const EVENTS = {
   natal: {
     title: 'Véspera de Natal', when: 'Quinta-feira, 24 de dezembro', at: '2026-12-24T00:00:00+01:00',
@@ -29,7 +33,7 @@ const EVENTS = {
     lead: 'Despedimo-nos de 2026 à mesa e recebemos 2027 juntos, com a cozinha da casa.',
   },
 };
-const FACTS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Por pessoa', 'A indicar'], ['Reservas', 'Contacto a indicar']];
+const FACTS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Por pessoa', 'A indicar'], ['Reservas', `WhatsApp ${WA_LEGIVEL}`], ['Local', LOCAL.zona]];
 
 const CASA = [
   { video: true, src: './video/homepage-poster.webp', pos: '50% 50%', tag: 'A entrada', title: 'Entre connosco', text: 'Da porta à mesa: assim se chega ao ABT Restaurante.', dur: 16000 },
@@ -468,7 +472,7 @@ function Convidar({ night, setNight }) {
   const send = (ev) => {
     ev.preventDefault();
     const name = guest.trim().slice(0, 40);
-    const text = `${name ? `${name}, ` : ''}${msg.trim()}\n\n${e.title} · ${e.when}\nABT Restaurante\n\n${inviteUrl(name)}`;
+    const text = `${name ? `${name}, ` : ''}${msg.trim()}\n\n${e.title} · ${e.when}\nABT Restaurante · ${LOCAL.zona} (${LOCAL.ref.toLowerCase()})\n\n${inviteUrl(name)}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   };
   return (
@@ -488,13 +492,31 @@ function Convidar({ night, setNight }) {
               <p className="ic-msg">{msg}</p>
               <p className="ic-ev">{e.title}</p>
               <p className="ic-when">{e.when} de 2026</p>
-              <p className="ic-place">ABT Restaurante</p>
+              <p className="ic-place">ABT Restaurante · {LOCAL.zona}</p>
             </div>
           </div>
         </div>
         <button className="btn btn-accent btn-wa" type="submit">Enviar convite pelo WhatsApp</button>
       </form>
     </section>
+  );
+}
+
+/* ---------- Onde estamos ---------- */
+function Local() {
+  return (
+    <motion.div className="card local" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.6, ease: EASE }}>
+      <span className="local-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.6" /></svg></span>
+      <div className="local-txt">
+        <p className="local-eyebrow">Onde estamos</p>
+        <p className="local-zona">{LOCAL.zona}</p>
+        <p className="local-ref">{LOCAL.ref}</p>
+      </div>
+      <div className="local-cta">
+        <a className="btn btn-accent" href={MAPA} target="_blank" rel="noopener">Abrir no mapa</a>
+        <a className="btn btn-ghost btn-wa" href={`https://wa.me/${WA_RESTAURANTE}`} target="_blank" rel="noopener">{WA_LEGIVEL}</a>
+      </div>
+    </motion.div>
   );
 }
 
@@ -569,7 +591,7 @@ function Convite() {
       <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true" />
       <header className={`top${solid ? ' solid' : ''}`}>
         <button type="button" className="brand" onClick={() => go('inicio')}><span className="logo-wrap"><img src="./kit/selo-cor.svg" alt="" className="top-logo" />{theme === 'natal' && <Gorro className="gorro-top" />}</span><span>ABT Restaurante</span></button>
-        <span className="top-ev">24 e 31 de dezembro · <b>Detalhes em breve</b></span>
+        <span className="top-ev"><span className="top-date">24 e 31 de dezembro · </span><b>Bairro Azul</b></span>
       </header>
       <main>
         <Hero guest={guest} play={play} theme={theme} setTheme={setTheme} />
@@ -578,6 +600,7 @@ function Convite() {
         <section id="casa" className="sec">
           <SecHead eyebrow="O seu lugar" title="Onde vai celebrar" />
           <Stories items={CASA} label="A casa" dur={4600} />
+          <Local />
         </section>
         <Convidar night={night} setNight={setNight} />
         <Reservar night={night} setNight={setNight} guest={guest} />
@@ -586,6 +609,7 @@ function Convite() {
         {theme === 'natal' && <div className="foot-deco" aria-hidden="true"><Presentes /><Arvore /><Presentes className="flip-x" /></div>}
         <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" className="foot-logo" />
         <p className="foot-name">Até já, à mesa.</p>
+        <p className="foot-contact">{LOCAL.zona} · {LOCAL.ref}<br /><a href={`https://wa.me/${WA_RESTAURANTE}`} target="_blank" rel="noopener">WhatsApp {WA_LEGIVEL}</a></p>
         <p className="legal">Esta página não usa cookies nem guarda dados pessoais.</p>
         <p className="powered">Feito por ABT Studio</p>
       </footer>

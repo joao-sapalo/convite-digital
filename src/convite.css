@@ -323,3 +323,18 @@ button{cursor:pointer}
   .food-feature h3{font-size:1.8rem}
 }
 @media (min-width:700px){.food-photo:last-child:nth-child(even){grid-column:1/-1}}
+
+/* Onde estamos */
+.local{display:grid;grid-template-columns:auto 1fr;gap:14px 16px;align-items:center;margin-top:18px}
+.local-pin{width:52px;height:52px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.local-pin svg{width:26px;height:26px;fill:none;stroke:var(--on-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.local-txt p{margin:0}
+.local-eyebrow{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+.local-zona{font-weight:800;font-size:1.15rem}
+.local-ref{color:var(--muted);font-size:.92rem}
+.local-cta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.local-cta .btn{flex:1 1 160px}
+.foot-contact{margin:6px 0 0;font-size:.88rem;opacity:.85;line-height:1.6}
+.foot-contact a{color:inherit;font-weight:700}
+@media (min-width:900px){.local{grid-template-columns:auto 1fr auto}.local-cta{grid-column:auto;flex-wrap:nowrap}.local-cta .btn{flex:none}}
+@media (max-width:520px){.top-date{display:none}}
