@@ -53,7 +53,7 @@ button{cursor:pointer}
 .top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;color:#fff;transition:background .3s,box-shadow .3s}
 .top.solid{background:rgba(23,23,23,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
 .brand{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;font-weight:800;min-width:0}
-.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand>span:not(.logo-wrap){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-logo{height:30px;width:30px}
 .top-ev{font-size:.72rem;line-height:1.2;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-ev b{font-weight:700;color:var(--accent-l)}
@@ -231,10 +231,10 @@ button{cursor:pointer}
 .tt-pill{position:absolute;inset:0;border-radius:99px;background:var(--accent)}
 .garland{position:absolute;z-index:1;left:0;right:0;top:calc(52px + env(safe-area-inset-top));width:100%;height:44px;pointer-events:none}
 .bulb{animation:bulb 1.6s ease-in-out infinite alternate}
-.bulb.b0{fill:#F7801E;filter:drop-shadow(0 0 4px #F7801E)}
-.bulb.b1{fill:#FFF3DC;filter:drop-shadow(0 0 4px #FFF3DC)}
-.bulb.b2{fill:#FFD873;filter:drop-shadow(0 0 4px #FFD873)}
-@keyframes bulb{from{opacity:.35}to{opacity:1}}
+.bulb.b0{fill:#FF9A3D;filter:drop-shadow(0 0 5px #F7801E)}
+.bulb.b1{fill:#FFF7E8;filter:drop-shadow(0 0 5px #FFE2A8)}
+.bulb.b2{fill:#FFD873;filter:drop-shadow(0 0 5px #FFC94A)}
+@keyframes bulb{from{opacity:.55}to{opacity:1}}
 .hero-ano-novo .hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.65) 0,rgba(0,0,0,.25) 30%,rgba(0,0,0,.2) 45%,rgba(23,23,23,.94) 100%)}
 .hero-ano-novo::after{background:none}
 .hero-title,.hero-sub{animation:theme-in .7s var(--ease)}
@@ -267,11 +267,11 @@ button{cursor:pointer}
 .deco-hero .garland{top:calc(52px + env(safe-area-inset-top))}
 .bolas{position:absolute;pointer-events:none}
 .bola{position:absolute;top:0;width:30px;transform-origin:50% 0;animation:swing 3.2s ease-in-out infinite alternate}
-.bola::before{content:"";display:block;width:1px;height:var(--len);margin:0 auto;background:rgba(255,243,220,.45)}
-.bola svg{display:block;width:30px;height:36px;margin-top:-2px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.bola::before{content:"";display:block;width:1px;height:var(--len);margin:0 auto;background:linear-gradient(rgba(233,185,73,.15),rgba(233,185,73,.8))}
+.bola svg{display:block;width:30px;height:37.5px;margin-top:-3px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
 @keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .bolas-hero{left:0;right:0;top:calc(84px + env(safe-area-inset-top));height:0}
-.bolas-hero .bola{width:26px}.bolas-hero .bola svg{width:26px;height:31px}
+.bolas-hero .bola{width:26px}.bolas-hero .bola svg{width:26px;height:32.5px}
 .tree-spot{position:absolute;right:12px;top:calc(70px + env(safe-area-inset-top));width:78px;display:grid;justify-items:center;opacity:0;animation:up-in 1s .6s var(--ease) forwards}
 .tree-spot .arvore{width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(247,128,30,.35))}
 .tree-spot .presentes{width:92%;margin-top:-12px}
@@ -284,7 +284,7 @@ button{cursor:pointer}
 .flip-x{transform:scaleX(-1)}
 .logo-wrap,.selo-wrap,.ic-selo-wrap{position:relative;display:inline-block}
 .gorro{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
-.gorro-top{width:26px;left:-6px;top:-14px;transform:rotate(-18deg)}
+.gorro-top{width:28px;left:-9px;top:-9px;transform:rotate(-22deg)}
 .gorro-intro{width:96px;left:2px;top:-18px;transform:rotate(-16deg);opacity:0;animation:hat-in .8s 1.2s var(--ease) forwards}
 @keyframes hat-in{from{opacity:0;transform:translateY(-40px) rotate(-40deg)}to{opacity:1;transform:rotate(-16deg)}}
 .ic-selo-wrap{position:absolute;top:16px;right:16px}
