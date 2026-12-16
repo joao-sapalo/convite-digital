@@ -7,7 +7,6 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { Selo } from './Logos.jsx';
-import { MesaImersiva, MesaEstatica } from './MesaImersiva.jsx';
 import { THEMES, COMIDAS } from './festas-data.jsx';
 import { Arvore, Gorro, Bolas, Presentes, Luzes } from './NatalDeco.jsx';
 import './convite.css';
@@ -576,7 +575,6 @@ function Convite() {
         <Hero guest={guest} play={play} theme={theme} setTheme={setTheme} />
         <Festas onOpen={setSheet} setMood={setMood} />
         <Comidas theme={theme} setTheme={setTheme} />
-        <div id="menu">{reduce ? <MesaEstatica /> : <MesaImersiva />}</div>
         <section id="casa" className="sec">
           <SecHead eyebrow="O seu lugar" title="Onde vai celebrar" />
           <Stories items={CASA} label="A casa" dur={4600} />
