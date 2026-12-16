@@ -25,7 +25,7 @@ const EVENTS = {
   },
   'ano-novo': {
     title: 'Passagem de Ano', when: 'Quinta-feira, 31 de dezembro', at: '2026-12-31T00:00:00+01:00',
-    img: 'carne-salteada', mood: 'ano-novo',
+    img: 'lombo-suino', mood: 'ano-novo',
     lead: 'Despedimo-nos de 2026 à mesa e recebemos 2027 juntos, com a cozinha da casa.',
   },
 };
@@ -269,7 +269,7 @@ function Comidas({ theme, setTheme }) {
               variants={{ h: { opacity: 0, y: 26, rotateX: -18 }, s: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.7, ease: EASE } }, x: { opacity: 0, y: -14, transition: { duration: 0.25 } } }}>
               <img src={f.photo} alt={f.name} loading="lazy" style={f.pos ? { objectPosition: f.pos } : undefined} />
               <div className="food-txt">
-                <span className="tag">{f.house ? 'Na nossa cozinha' : theme === 'natal' ? 'Tradição de Natal' : 'Tradição de festa'}</span>
+                <span className="tag">{f.house ? 'Na nossa cozinha' : theme === 'natal' ? 'Tradição de Natal' : 'Tradição de Ano Novo'}</span>
                 <h3>{f.name}</h3>
                 <p>{f.text}</p>
               </div>

@@ -322,3 +322,4 @@ button{cursor:pointer}
   .food-feature .food-txt{padding:24px}
   .food-feature h3{font-size:1.8rem}
 }
+@media (min-width:700px){.food-photo:last-child:nth-child(even){grid-column:1/-1}}

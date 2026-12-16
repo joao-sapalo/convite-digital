@@ -28,10 +28,9 @@ export const COMIDAS = {
     { name: 'Bolo-rei', text: 'Com frutas cristalizadas e frutos secos, para acabar a consoada.', photo: c('bolo-rei') },
   ],
   'ano-novo': [
-    { name: 'Peixe grelhado na brasa', text: 'Peixe inteiro na brasa, com feijão de óleo de palma, banana-pão e mandioca.', photo: c('peixe-grelhado'), house: true, feature: true },
-    { name: 'Kizaca com funge', text: 'Folha de mandioca com carne e funge, como em casa.', photo: c('kizaca-funge'), house: true },
-    { name: 'Carne salteada', text: 'Tiras de carne com pimento e cebola, arroz e batata frita.', photo: c('carne-salteada'), house: true },
-    { name: 'Saltitão', text: 'A salada das festas, também na mesa da última noite do ano.', photo: c('saltitao') },
-    { name: 'Bolo-rei', text: 'Uma fatia depois da meia-noite, para começar 2027 com doce.', photo: c('bolo-rei') },
+    { name: 'Lombo de porco grelhado', text: 'Lombo grelhado e dourado, servido às fatias com batatas e alecrim.', photo: c('lombo-suino'), feature: true },
+    { name: 'Lasanha de carne', text: 'Camadas de massa, carne e molho, gratinadas no forno.', photo: c('lasanha-carne') },
+    { name: 'Arroz à grega', text: 'Arroz colorido com legumes e passas, o acompanhamento da última noite do ano.', photo: c('arroz-grega') },
+    { name: 'Pavê de chocolate', text: 'Sobremesa fresca de camadas, com chocolate e morangos, para depois da meia-noite.', photo: c('pave-chocolate') },
   ],
 };
