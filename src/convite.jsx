@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate,
 import { Selo } from './Logos.jsx';
 import { MesaImersiva, MesaEstatica } from './MesaImersiva.jsx';
 import { THEMES, COMIDAS, ICONS } from './festas-data.jsx';
+import { Arvore, Gorro, Bolas, Presentes, Azevinho, Luzes } from './NatalDeco.jsx';
 import './convite.css';
 
 const EASE = [0.2, 0.8, 0.2, 1];
@@ -110,7 +111,7 @@ function Intro({ onDone, theme }) {
       </AnimatePresence>
       {show && (
         <div className="intro-in">
-          <SeloCanvas className="intro-selo" speed={1.6} />
+          <div className="selo-wrap"><SeloCanvas className="intro-selo" speed={1.6} />{!ano && <Gorro className="gorro-intro" />}</div>
           <p className="intro-name">{THEMES[theme].intro}</p>
           <span className="intro-line" aria-hidden="true" />
           <p className="intro-sub">ABT Restaurante</p>
@@ -229,7 +230,13 @@ function Hero({ guest, play, theme, setTheme }) {
         <video src={mobile ? './video/homepage-mobile.mp4' : './video/homepage.mp4'} poster="./video/homepage-poster.webp" muted autoPlay loop playsInline preload="auto" />
         {theme === 'natal' ? <Bokeh stars /> : <><Bokeh /><Fogo /></>}
       </div>
-      {theme === 'natal' && <Garland />}
+      {theme === 'natal' && (
+        <div className="deco-hero" aria-hidden="true">
+          <Luzes />
+          <Bolas className="bolas-hero" items={[[10, 26, '#F7801E'], [24, 50, '#FFD873'], [38, 18, '#FFF3DC'], [52, 40, '#F7801E']]} />
+          <div className="tree-spot"><Arvore /><Presentes /></div>
+        </div>
+      )}
       <div className="hero-shade" />
       <div className={`hero-txt${play ? ' play' : ''}`}>
         {guest && <p className="greet">{guest}, tenho um convite especial para si.</p>}
@@ -248,24 +255,12 @@ function Hero({ guest, play, theme, setTheme }) {
   );
 }
 
-/* ---------- Fio de luzes de Natal ---------- */
-function Garland() {
-  const y = (X) => 14 + 16 * Math.abs(Math.sin((X / 400) * Math.PI * 2.5));
-  const d = Array.from({ length: 81 }, (_, i) => `${i ? 'L' : 'M'}${i * 5} ${y(i * 5).toFixed(1)}`).join(' ');
-  const bulbs = Array.from({ length: 16 }, (_, i) => 12 + i * 25);
-  return (
-    <svg className="garland" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
-      <path d={d} fill="none" stroke="rgba(255,243,220,.35)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      {bulbs.map((X, i) => <ellipse key={i} cx={X} cy={y(X) + 4} rx="2.6" ry="3.6" className={`bulb b${i % 3}`} style={{ animationDelay: `${(i % 5) * 0.3}s` }} />)}
-    </svg>
-  );
-}
-
 /* ---------- Comidas típicas das festas ---------- */
 function Comidas({ theme, setTheme }) {
   const list = COMIDAS[theme];
   return (
     <section id="comidas" className={`sec comidas comidas-${theme}`}>
+      {theme === 'natal' && <Bolas className="bolas-sec" items={[[62, 30, '#FFD873'], [78, 58, '#F7801E'], [92, 22, '#FFF3DC']]} />}
       <SecHead eyebrow="A mesa das festas" title="O que não pode faltar" text="As comidas típicas do Natal e da Passagem de Ano. A ementa do ABT Restaurante para cada noite será anunciada em breve." />
       <ThemeTabs theme={theme} setTheme={setTheme} id="tt-food" />
       <AnimatePresence mode="wait">
@@ -325,6 +320,7 @@ function EventCard({ id, i, onOpen, setMood }) {
       <button ref={ref} type="button" className={`ev-card mood-${e.mood}`} onClick={() => onOpen(id)} aria-haspopup="dialog" onPointerMove={tilt} onPointerLeave={reset} style={{ '--d': i }}>
         <img src={`./cardapio/${e.img}.webp`} alt="" loading="lazy" />
         <span className="ev-shade" />
+        {id === 'natal' && <><Luzes className="ev-luzes" n={12} /><Azevinho className="ev-azevinho" /></>}
         <span className="ev-txt">
           <span className="status">Detalhes em breve</span>
           <strong>{e.title}</strong>
@@ -488,7 +484,8 @@ function Convidar({ night, setNight }) {
         <div className="ic-wrap">
           <div key={flip} ref={card} className={`invite-card${flip > 1 ? ' flip' : ''}`} onPointerMove={move} onPointerLeave={reset}>
             <img src={`./cardapio/${e.img}-m.webp`} alt="" />
-            <img className="ic-selo" src="./kit/selo-cor.svg" alt="" />
+            <span className="ic-selo-wrap"><img className="ic-selo" src="./kit/selo-cor.svg" alt="" />{night === 'natal' && <Gorro className="gorro-card" />}</span>
+            {night === 'natal' && <Luzes className="ic-luzes" n={10} />}
             <div className="ic-txt">
               <p className="ic-to">Para <b key={guest}>{guest.trim() || '…'}</b></p>
               <p className="ic-msg">{msg}</p>
@@ -574,7 +571,7 @@ function Convite() {
       <div className={`mood mood-${mood} theme-${theme}`} aria-hidden="true"><i className="m-natal" /><i className="m-ano-novo" /></div>
       <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true" />
       <header className={`top${solid ? ' solid' : ''}`}>
-        <button type="button" className="brand" onClick={() => go('inicio')}><img src="./kit/selo-cor.svg" alt="" className="top-logo" /><span>ABT Restaurante</span></button>
+        <button type="button" className="brand" onClick={() => go('inicio')}><span className="logo-wrap"><img src="./kit/selo-cor.svg" alt="" className="top-logo" />{theme === 'natal' && <Gorro className="gorro-top" />}</span><span>ABT Restaurante</span></button>
         <span className="top-ev">24 e 31 de dezembro · <b>Detalhes em breve</b></span>
       </header>
       <main>
@@ -589,7 +586,8 @@ function Convite() {
         <Convidar night={night} setNight={setNight} />
         <Reservar night={night} setNight={setNight} guest={guest} />
       </main>
-      <footer className="foot">
+      <footer className={`foot foot-${theme}`}>
+        {theme === 'natal' && <div className="foot-deco" aria-hidden="true"><Presentes /><Arvore /><Presentes className="flip-x" /></div>}
         <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" className="foot-logo" />
         <p className="foot-name">Até já, à mesa.</p>
         <p className="legal">Esta página não usa cookies nem guarda dados pessoais.</p>

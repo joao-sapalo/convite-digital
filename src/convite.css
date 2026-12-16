@@ -288,3 +288,46 @@ button{cursor:pointer}
 .food-wide{grid-column:span 2;grid-template-columns:64px 1fr;align-items:center;gap:16px}
 @media (min-width:700px){.food-wide{grid-column:auto;grid-template-columns:1fr}.food-grid{grid-template-columns:repeat(3,1fr)}.food-photo{grid-column:auto;grid-template-columns:1fr}.food-photo img{height:190px}.food-photo .food-txt{padding:4px 16px 18px}}
 @media (min-width:1000px){.comidas{max-width:1000px}}
+
+/* ---------- Decorações de Natal ---------- */
+.deco-hero{position:absolute;inset:0;z-index:1;pointer-events:none}
+.deco-hero .garland{top:calc(52px + env(safe-area-inset-top))}
+.bolas{position:absolute;pointer-events:none}
+.bola{position:absolute;top:0;width:30px;transform-origin:50% 0;animation:swing 3.2s ease-in-out infinite alternate}
+.bola::before{content:"";display:block;width:1px;height:var(--len);margin:0 auto;background:rgba(255,243,220,.45)}
+.bola svg{display:block;width:30px;height:36px;margin-top:-2px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.bolas-hero{left:0;right:0;top:calc(84px + env(safe-area-inset-top));height:0}
+.bolas-hero .bola{width:26px}.bolas-hero .bola svg{width:26px;height:31px}
+.tree-spot{position:absolute;right:12px;top:calc(70px + env(safe-area-inset-top));width:78px;display:grid;justify-items:center;opacity:0;animation:up-in 1s .6s var(--ease) forwards}
+.tree-spot .arvore{width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(247,128,30,.35))}
+.tree-spot .presentes{width:92%;margin-top:-12px}
+.ar-star{transform-origin:60px 16px;animation:star 3s ease-in-out infinite}
+@keyframes star{50%{transform:scale(1.18) rotate(12deg)}}
+.ar-halo{animation:bulb 1.8s ease-in-out infinite alternate}
+.pr-a,.pr-b,.pr-c{transform-box:fill-box;transform-origin:50% 100%;animation:hop 4s ease-in-out infinite}
+.pr-b{animation-delay:.4s}.pr-c{animation-delay:.8s}
+@keyframes hop{0%,80%,100%{transform:none}86%{transform:translateY(-4px) rotate(-3deg)}92%{transform:translateY(0) rotate(2deg)}}
+.flip-x{transform:scaleX(-1)}
+.logo-wrap,.selo-wrap,.ic-selo-wrap{position:relative;display:inline-block}
+.gorro{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.gorro-top{width:26px;left:-6px;top:-14px;transform:rotate(-18deg)}
+.gorro-intro{width:96px;left:2px;top:-18px;transform:rotate(-16deg);opacity:0;animation:hat-in .8s 1.2s var(--ease) forwards}
+@keyframes hat-in{from{opacity:0;transform:translateY(-40px) rotate(-40deg)}to{opacity:1;transform:rotate(-16deg)}}
+.ic-selo-wrap{position:absolute;top:16px;right:16px}
+.ic-selo-wrap .ic-selo{position:static}
+.gorro-card{width:46px;left:-10px;top:-20px;transform:rotate(-20deg)}
+.ic-luzes{position:absolute;left:0;right:0;top:-6px;width:100%;height:36px;z-index:2}
+.ev-luzes{position:absolute;left:0;right:0;top:-4px;width:100%;height:40px;z-index:1}
+.ev-azevinho{position:absolute;left:14px;top:30px;width:58px;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.comidas{position:relative}
+.bolas-sec{left:0;right:0;top:0;height:0}
+.foot-deco{display:flex;align-items:flex-end;justify-content:center;gap:0;margin-bottom:10px}
+.foot-deco .arvore{width:110px;height:auto}
+.foot-deco .presentes{width:86px;margin:0 -8px}
+@media (min-width:700px){
+  .tree-spot{right:6%;top:auto;bottom:120px;width:200px}
+  .bolas-hero{left:auto;right:30%;width:300px}
+  .gorro-top{width:28px}
+}
+@media (prefers-reduced-motion:reduce){.tree-spot,.gorro-intro{opacity:1}}
