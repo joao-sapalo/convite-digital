@@ -121,9 +121,9 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.05;color:#fff}
 .wm small{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#F7801E;margin-top:3px}
 
 /* entrada no restaurante */
-.entrada{height:620vh;position:relative}
+.entrada{height:700vh;position:relative}
 .entrada-pin{position:sticky;top:0;height:100vh;overflow:hidden;background:#0F0C0A}
-.entrada-3d{position:absolute;inset:0}
+.entrada-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0F0C0A}
 .beats{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%,transparent 50%,rgba(0,0,0,.6))}
 .beat{position:absolute;left:clamp(16px,6vw,96px);right:clamp(16px,6vw,96px);bottom:14vh;display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-shadow:0 2px 30px rgba(0,0,0,.6)}
 .beat.first{bottom:12vh;pointer-events:auto}
