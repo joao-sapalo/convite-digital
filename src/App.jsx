@@ -82,7 +82,7 @@ export default function App() {
       <header className="top">
         <div className="brand">
           <strong>ABT Restaurante</strong>
-          <span>Propostas de logotipo 3D · <a href="./convites.html">Convites</a> · <a href="./kit.html">Kit do Selo</a> · <a href="./site.html">Site</a></span>
+          <span>Propostas de logotipo 3D · <a href="./convites.html">Convites</a> · <a href="./kit.html">Kit do Selo</a> · <a href="./site.html">Site</a> · <a href="./convite.html">Convite</a></span>
         </div>
         <nav className="logos" aria-label="Propostas">
           {LOGOS.map((l, i) => (
