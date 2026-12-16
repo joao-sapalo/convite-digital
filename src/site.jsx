@@ -1,0 +1,202 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, animate, useReducedMotion,
+} from 'framer-motion';
+import { Entrada, HeaderSelo } from './Entrada.jsx';
+import { DISHES, CATS } from './menu-data.js';
+import './site.css';
+
+const EASE = [0.22, 1, 0.36, 1];
+const up = { hidden: { opacity: 0, y: 40 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } } };
+const img = (id, small) => `./menu/${id}${small ? '-p' : ''}.webp`;
+
+/* ---------- Menu: galeria horizontal guiada pelo scroll ---------- */
+function Plate({ d, i, n, prog, onOpen, w }) {
+  // posição local do prato: -1 (à esquerda) .. 0 (no centro) .. 1 (à direita)
+  const local = useTransform(prog, (p) => i - p * (n - 1));
+  const rotY = useTransform(local, [-1, 0, 1], [28, 0, -28]);
+  const scale = useTransform(local, [-1, 0, 1], [0.82, 1, 0.82]);
+  const imgX = useTransform(local, [-1, 1], ['12%', '-12%']);
+  const textX = useTransform(local, [-1, 0, 1], [-120, 0, 120]);
+  const textO = useTransform(local, [-0.6, 0, 0.6], [0, 1, 0]);
+  return (
+    <article className="plate" style={{ width: `${w}%` }} aria-roledescription="prato" aria-label={`${i + 1} de ${n}: ${d.name}`}>
+      <motion.button className="photo" style={{ rotateY: rotY, scale }} onClick={() => onOpen(d)} aria-label={`Ver ${d.name} em grande`}>
+        <motion.img src={img(d.id)} alt={d.name} style={{ x: imgX }} draggable="false" />
+        <span className="steam" aria-hidden="true"><i /><i /><i /></span>
+      </motion.button>
+      <motion.div className="info" style={{ x: textX, opacity: textO }}>
+        <span className="num">{String(i + 1).padStart(2, '0')} · {d.cat}</span>
+        <h3>{d.name}</h3>
+        <p>{d.desc}</p>
+        <ul className="tags">{d.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="row">
+          <button className="btn small" onClick={() => onOpen(d)}>Ver o prato</button>
+          <span className="price">Preço a indicar</span>
+        </div>
+      </motion.div>
+    </article>
+  );
+}
+
+function Menu({ onOpen }) {
+  const [cat, setCat] = useState('Todos');
+  const list = useMemo(() => DISHES.filter((d) => cat === 'Todos' || d.cat === cat), [cat]);
+  const n = list.length;
+  const ref = useRef();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const prog = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+  const x = useTransform(prog, (p) => `${(-p * (n - 1) * 100) / n}%`);
+  const stops = n > 1 ? list.map((_, i) => i / (n - 1)) : [0, 1];
+  const bg = useTransform(prog, stops, n > 1 ? list.map((d) => d.bg) : [list[0].bg, list[0].bg]);
+  const [cur, setCur] = useState(0);
+  useMotionValueEvent(prog, 'change', (p) => setCur(Math.min(n - 1, Math.round(p * (n - 1)))));
+  const bar = useTransform(prog, [0, 1], ['0%', '100%']);
+
+  const go = (i) => {
+    const el = ref.current, top = el.getBoundingClientRect().top + scrollY;
+    const span = el.offsetHeight - innerHeight;
+    scrollTo({ top: top + (n > 1 ? (i / (n - 1)) * span : 0), behavior: 'smooth' });
+  };
+  const pick = (c) => { setCat(c); requestAnimationFrame(() => go(0)); };
+
+  return (
+    <section id="menu" ref={ref} className="menu" style={{ height: `${Math.max(1, n) * 100 + 30}vh` }}>
+      <motion.div className="menu-pin" style={{ backgroundColor: bg }}>
+        <div className="menu-head">
+          <div>
+            <p className="eyebrow">O menu</p>
+            <h2>Os pratos da casa</h2>
+          </div>
+          <div className="chips" role="group" aria-label="Filtrar o menu">
+            {CATS.map((c) => (
+              <button key={c} className={c === cat ? 'on' : ''} aria-pressed={c === cat} onClick={() => pick(c)}>
+                {c === cat && <motion.i layoutId="chip" className="chip-bg" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+                <span>{c}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <motion.div className="track" style={{ x, width: `${n * 100}%` }} key={cat}>
+          {list.map((d, i) => <Plate key={d.id} d={d} i={i} n={n} prog={prog} onOpen={onOpen} w={100 / n} />)}
+        </motion.div>
+        <div className="menu-foot">
+          <button className="nav-btn" onClick={() => go(Math.max(0, cur - 1))} aria-label="Prato anterior" disabled={cur === 0}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <div className="progress"><motion.i style={{ width: bar }} /></div>
+          <span className="count">{String(cur + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
+          <button className="nav-btn" onClick={() => go(Math.min(n - 1, cur + 1))} aria-label="Prato seguinte" disabled={cur === n - 1}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
+/* ---------- Prato em grande ---------- */
+function DishView({ d, onClose }) {
+  useEffect(() => {
+    const k = (e) => e.key === 'Escape' && onClose();
+    addEventListener('keydown', k); document.body.style.overflow = 'hidden';
+    return () => { removeEventListener('keydown', k); document.body.style.overflow = ''; };
+  }, []);
+  return (
+    <motion.div className="dish" role="dialog" aria-modal="true" aria-label={d.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ backgroundColor: d.bg }}>
+      <motion.img src={img(d.id)} alt="" initial={{ scale: 1.25, opacity: 0 }} animate={{ scale: 1.05, opacity: 1 }} transition={{ duration: 1.6, ease: EASE }} />
+      <div className="dish-shade" />
+      <motion.div className="dish-copy" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.9, ease: EASE }}>
+        <span className="num">{d.cat}</span>
+        <h3>{d.name}</h3>
+        <p>{d.desc}</p>
+        <ul className="tags">{d.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+        <a className="btn" href="#reservas" onClick={onClose}>Reservar mesa</a>
+      </motion.div>
+      <button className="close" onClick={onClose} aria-label="Fechar" autoFocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    </motion.div>
+  );
+}
+
+/* ---------- Página ---------- */
+function Reveal({ children, className, as = 'div', ...rest }) {
+  const C = motion[as];
+  return <C className={className} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={{ show: { transition: { staggerChildren: 0.1 } } }} {...rest}>{children}</C>;
+}
+
+const ROUTE = [['inicio', 'Chegada'], ['menu', 'À mesa'], ['casa', 'A casa'], ['eventos', 'Festas'], ['reservas', 'Reservar']];
+function Route() {
+  const [on, setOn] = useState('inicio');
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setOn(e.target.id)), { rootMargin: '-45% 0px -45% 0px' });
+    ROUTE.forEach(([id]) => { const el = document.getElementById(id); el && io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+  return (
+    <nav className="route" aria-label="Percurso da visita">
+      {ROUTE.map(([id, t]) => (
+        <a key={id} href={`#${id}`} className={on === id ? 'on' : ''} aria-current={on === id ? 'step' : undefined}>
+          <span>{t}</span>{on === id && <motion.i layoutId="route-dot" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}<b />
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function Site() {
+  const [open, setOpen] = useState(null);
+  const { scrollY } = useScroll();
+  const [solid, setSolid] = useState(false);
+  useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40));
+  return (
+    <>
+      <header className={`top ${solid ? 'solid' : ''}`}>
+        <a href="#inicio" className="logo" aria-label="ABT Restaurante, início"><HeaderSelo /><span className="wm"><b>ABT</b><small>Restaurante</small></span></a>
+        <nav aria-label="Secções">
+          <a href="#menu">Menu</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a><a href="#reservas" className="pill">Reservar</a>
+        </nav>
+      </header>
+      <Route />
+      <main>
+        <Entrada />
+        <Menu onOpen={setOpen} />
+
+        <Reveal as="section" id="casa" className="casa">
+          <motion.div variants={up} className="casa-img"><img src={img('peixe-grelhado')} alt="Peixe grelhado com acompanhamentos" /></motion.div>
+          <div className="casa-copy">
+            <motion.p variants={up} className="eyebrow">A casa</motion.p>
+            <motion.h2 variants={up}>Cozinha angolana, para partilhar.</motion.h2>
+            <motion.p variants={up}>Pratos da terra com tempo de panela, grelhados no ponto e uma mesa onde todos cabem. O funge chega quente, o jindungo fica ao lado: cada um põe a gosto.</motion.p>
+          </div>
+        </Reveal>
+
+        <Reveal as="section" id="eventos" className="eventos">
+          <motion.p variants={up} className="eyebrow">Eventos</motion.p>
+          <motion.h2 variants={up}>Natal e Passagem de Ano no ABT</motion.h2>
+          <div className="ev-grid">
+            {[['natal', 'Véspera de Natal', '24 de dezembro'], ['ano-novo', 'Passagem de Ano', '31 de dezembro']].map(([k, t, dt]) => (
+              <motion.a key={k} variants={up} href={`./convites.html#${k}`} className="ev" whileHover={{ y: -10, rotate: -0.8 }}>
+                <img src={`./convites/convite-${k}.png`} alt={`Convite: ${t}`} />
+                <span><b>{t}</b>{dt} · ver o convite</span>
+              </motion.a>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal as="section" id="reservas" className="reservas">
+          <motion.h2 variants={up}>Reserve a sua mesa</motion.h2>
+          <motion.dl variants={up}>
+            <div><dt>Telefone e WhatsApp</dt><dd>A indicar</dd></div>
+            <div><dt>Morada</dt><dd>A indicar</dd></div>
+            <div><dt>Horário</dt><dd>A indicar</dd></div>
+          </motion.dl>
+          <motion.p variants={up} className="muted">Assim que o contacto estiver definido, o botão abre a conversa de WhatsApp com a mesa já pedida.</motion.p>
+        </Reveal>
+      </main>
+      <footer className="foot">
+        <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" />
+        <span>Fotos e nomes dos pratos a confirmar · Feito por ABT Studio</span>
+      </footer>
+      <AnimatePresence>{open && <DishView d={open} onClose={() => setOpen(null)} />}</AnimatePresence>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<Site />);
