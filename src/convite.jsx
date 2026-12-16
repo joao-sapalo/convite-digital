@@ -8,6 +8,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { Selo } from './Logos.jsx';
 import { MesaImersiva, MesaEstatica } from './MesaImersiva.jsx';
+import { THEMES, COMIDAS, ICONS } from './festas-data.jsx';
 import './convite.css';
 
 const EASE = [0.2, 0.8, 0.2, 1];
@@ -89,34 +90,47 @@ function SeloCanvas({ className, speed }) {
 }
 
 /* ---------- Abertura ---------- */
-function Intro({ onDone }) {
+function Intro({ onDone, theme }) {
   const [out, setOut] = useState(false);
+  const [n, setN] = useState(3);
+  const ano = theme === 'ano-novo';
   const close = useCallback(() => setOut(true), []);
-  useEffect(() => { const t = setTimeout(close, 2800); return () => clearTimeout(t); }, [close]);
+  useEffect(() => {
+    if (!ano) { const t = setTimeout(close, 3000); return () => clearTimeout(t); }
+    const ts = [setTimeout(() => setN(2), 700), setTimeout(() => setN(1), 1400), setTimeout(() => setN(0), 2100), setTimeout(close, 3900)];
+    return () => ts.forEach(clearTimeout);
+  }, [ano, close]);
   useEffect(() => { if (out) { const t = setTimeout(onDone, 650); return () => clearTimeout(t); } }, [out, onDone]);
+  const show = !ano || n === 0;
   return (
-    <div className={`intro${out ? ' done' : ''}`} onClick={close}>
-      <i className="i-rays" aria-hidden="true" />
-      <div className="intro-in">
-        <SeloCanvas className="intro-selo" speed={1.6} />
-        <p className="intro-name">ABT Restaurante</p>
-        <span className="intro-line" aria-hidden="true" />
-        <p className="intro-sub">Natal · Passagem de Ano</p>
-      </div>
+    <div className={`intro intro-${theme}${out ? ' done' : ''}`} onClick={close}>
+      {ano ? <Fogo className="intro-fx" active={n === 0} /> : <i className="i-rays" aria-hidden="true" />}
+      <AnimatePresence>
+        {ano && n > 0 && <motion.b key={n} className="i-count" initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}>{n}</motion.b>}
+      </AnimatePresence>
+      {show && (
+        <div className="intro-in">
+          <SeloCanvas className="intro-selo" speed={1.6} />
+          <p className="intro-name">{THEMES[theme].intro}</p>
+          <span className="intro-line" aria-hidden="true" />
+          <p className="intro-sub">ABT Restaurante</p>
+        </div>
+      )}
       <button type="button" className="skip" onClick={close}>Saltar</button>
     </div>
   );
 }
 
 /* ---------- Luzes desfocadas (bokeh) sobre o vídeo ---------- */
-function Bokeh() {
+function Bokeh({ stars }) {
   const ref = useRef();
   useEffect(() => {
     const c = ref.current, x = c.getContext('2d');
-    let w, h, raf, dots;
+    let w, h, raf, dots, flakes;
     const size = () => {
       const r = Math.min(devicePixelRatio || 1, 2);
       w = c.width = c.offsetWidth * r; h = c.height = c.offsetHeight * r;
+      flakes = stars ? Array.from({ length: 46 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (0.8 + Math.random() * 2) * r, v: (0.3 + Math.random() * 0.8) * r, s: Math.random() * 6 })) : [];
       dots = Array.from({ length: 26 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (6 + Math.random() * 26) * r, v: (0.1 + Math.random() * 0.35) * r, a: 0.08 + Math.random() * 0.22, p: Math.random() * 6, warm: Math.random() < 0.6 }));
     };
     size(); addEventListener('resize', size);
@@ -131,12 +145,48 @@ function Bokeh() {
         g.addColorStop(1, 'rgba(0,0,0,0)');
         x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, d.r, 0, 6.283); x.fill();
       }
+      for (const f of flakes) {
+        f.y += f.v; f.x += Math.sin(t / 1200 + f.s) * 0.4; if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        const a = 0.45 + 0.45 * Math.sin(t / 300 + f.s * 3);
+        x.fillStyle = `rgba(255,243,220,${a})`; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+        if (f.r > 2.2) { x.strokeStyle = `rgba(255,216,115,${a * 0.6})`; x.lineWidth = 1; x.beginPath(); x.moveTo(f.x - f.r * 3, f.y); x.lineTo(f.x + f.r * 3, f.y); x.moveTo(f.x, f.y - f.r * 3); x.lineTo(f.x, f.y + f.r * 3); x.stroke(); }
+      }
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
-  }, []);
+  }, [stars]);
   return <canvas ref={ref} className="fx" aria-hidden="true" />;
+}
+
+function Fogo({ className = 'fx', active = true }) {
+  const ref = useRef();
+  useEffect(() => {
+    if (!active) return;
+    const c = ref.current, x = c.getContext('2d');
+    let w, h, raf, parts = [], next = 0;
+    const COLS = ['247,128,30', '255,176,102', '255,243,220', '255,216,115'];
+    const size = () => { const r = Math.min(devicePixelRatio || 1, 2); w = c.width = c.offsetWidth * r; h = c.height = c.offsetHeight * r; };
+    size(); addEventListener('resize', size);
+    const burst = () => {
+      const cx = w * (0.15 + Math.random() * 0.7), cy = h * (0.12 + Math.random() * 0.35), col = COLS[(Math.random() * COLS.length) | 0], n = 46, sp = Math.min(w, h) * 0.006;
+      for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, v = sp * (0.6 + Math.random() * 0.6); parts.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col }); }
+    };
+    const draw = (t) => {
+      if (t > next) { burst(); next = t + 700 + Math.random() * 900; }
+      x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'lighter';
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.035 * (w / 800 + 0.5); p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.012;
+        x.fillStyle = `rgba(${p.col},${Math.max(p.life, 0)})`; x.beginPath(); x.arc(p.x, p.y, 1.8 * Math.min(devicePixelRatio || 1, 2), 0, 6.283); x.fill();
+      }
+      parts = parts.filter((p) => p.life > 0);
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+  }, [active]);
+  return <canvas ref={ref} className={className} aria-hidden="true" />;
 }
 
 /* ---------- Título letra a letra ---------- */
@@ -155,22 +205,38 @@ function Letters({ text, play }) {
 }
 
 /* ---------- 1. Topo com o vídeo ---------- */
-function Hero({ guest, play }) {
+function ThemeTabs({ theme, setTheme, id }) {
+  return (
+    <div className="theme-tabs" role="tablist" aria-label="Festa">
+      {Object.entries(THEMES).map(([k, v]) => (
+        <button key={k} type="button" role="tab" aria-selected={theme === k} className={theme === k ? 'on' : ''} onClick={() => setTheme(k)}>
+          {theme === k && <motion.i layoutId={id} className="tt-pill" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+          <span>{k === 'natal' ? '★ ' : '✦ '}{v.tab}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Hero({ guest, play, theme, setTheme }) {
+  const th = THEMES[theme];
   const now = useNow(60000);
-  const next = now < new Date(EVENTS.natal.at).getTime() ? EVENTS.natal : EVENTS['ano-novo'];
+  const next = EVENTS[theme];
   const mobile = useMemo(() => matchMedia('(max-width: 820px)').matches, []);
   return (
-    <section id="inicio" className="hero">
+    <section id="inicio" className={`hero hero-${theme}`}>
       <div className="hero-media">
         <video src={mobile ? './video/homepage-mobile.mp4' : './video/homepage.mp4'} poster="./video/homepage-poster.webp" muted autoPlay loop playsInline preload="auto" />
-        <Bokeh />
+        {theme === 'natal' ? <Bokeh stars /> : <><Bokeh /><Fogo /></>}
       </div>
+      {theme === 'natal' && <Garland />}
       <div className="hero-shade" />
       <div className={`hero-txt${play ? ' play' : ''}`}>
         {guest && <p className="greet">{guest}, tenho um convite especial para si.</p>}
+        <ThemeTabs theme={theme} setTheme={setTheme} id="tt-hero" />
         <p className="ed-tag">ABT Restaurante convida</p>
-        <h1 className="hero-title"><Letters text={'A nossa mesa\nde festa.'} play={play} /></h1>
-        <p className="hero-sub">Véspera de Natal e Passagem de Ano à mesa connosco, com a cozinha da casa.</p>
+        <h1 className="hero-title" key={theme}><Letters text={th.title} play={play} /></h1>
+        <p className="hero-sub" key={`s-${theme}`}>{th.sub}</p>
         <p className="smallcd">{next.title} · {daysText(next.at, now)}</p>
         <div className="hero-cta">
           <button type="button" className="btn btn-accent" onClick={() => go('reservar')}>Reservar a minha mesa</button>
@@ -178,6 +244,47 @@ function Hero({ guest, play }) {
         </div>
       </div>
       <button type="button" className="cue" aria-label="Descobrir as festas" onClick={() => go('festas')}><i /></button>
+    </section>
+  );
+}
+
+/* ---------- Fio de luzes de Natal ---------- */
+function Garland() {
+  const y = (X) => 14 + 16 * Math.abs(Math.sin((X / 400) * Math.PI * 2.5));
+  const d = Array.from({ length: 81 }, (_, i) => `${i ? 'L' : 'M'}${i * 5} ${y(i * 5).toFixed(1)}`).join(' ');
+  const bulbs = Array.from({ length: 16 }, (_, i) => 12 + i * 25);
+  return (
+    <svg className="garland" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
+      <path d={d} fill="none" stroke="rgba(255,243,220,.35)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      {bulbs.map((X, i) => <ellipse key={i} cx={X} cy={y(X) + 4} rx="2.6" ry="3.6" className={`bulb b${i % 3}`} style={{ animationDelay: `${(i % 5) * 0.3}s` }} />)}
+    </svg>
+  );
+}
+
+/* ---------- Comidas típicas das festas ---------- */
+function Comidas({ theme, setTheme }) {
+  const list = COMIDAS[theme];
+  return (
+    <section id="comidas" className={`sec comidas comidas-${theme}`}>
+      <SecHead eyebrow="A mesa das festas" title="O que não pode faltar" text="As comidas típicas do Natal e da Passagem de Ano. A ementa do ABT Restaurante para cada noite será anunciada em breve." />
+      <ThemeTabs theme={theme} setTheme={setTheme} id="tt-food" />
+      <AnimatePresence mode="wait">
+        <motion.ul key={theme} className="food-grid" initial="h" animate="s" exit="x" variants={{ s: { transition: { staggerChildren: 0.08 } } }}>
+          {list.map((f) => (
+            <motion.li key={f.name} className={`food${f.photo ? ' food-photo' : ''}${f.wide ? ' food-wide' : ''}`}
+              variants={{ h: { opacity: 0, y: 26, rotateX: -18 }, s: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.7, ease: EASE } }, x: { opacity: 0, y: -14, transition: { duration: 0.25 } } }}>
+              {f.photo
+                ? <img src={f.photo} alt="" loading="lazy" />
+                : <svg className="food-ico" viewBox="0 0 64 64" aria-hidden="true">{ICONS[f.icon]}</svg>}
+              <div className="food-txt">
+                {f.house && <span className="tag">Na nossa cozinha</span>}
+                <h3>{f.name}</h3>
+                <p>{f.text}</p>
+              </div>
+            </motion.li>
+          ))}
+        </motion.ul>
+      </AnimatePresence>
     </section>
   );
 }
@@ -437,6 +544,8 @@ function Reservar({ night, setNight, guest }) {
   );
 }
 
+const themeNow = () => (Date.now() < new Date('2026-12-25T06:00:00+01:00').getTime() ? 'natal' : 'ano-novo');
+
 /* ---------- Página ---------- */
 function Convite() {
   const reduce = useReducedMotion();
@@ -444,9 +553,11 @@ function Convite() {
   const [intro, setIntro] = useState(() => { try { return !reduce && !sessionStorage.getItem('abt-intro'); } catch { return !reduce; } });
   const [play, setPlay] = useState(!intro);
   const [solid, setSolid] = useState(false);
-  const [mood, setMood] = useState('natal');
+  const [theme, setThemeRaw] = useState(themeNow);
+  const [mood, setMood] = useState(theme);
   const [sheet, setSheet] = useState(null);
-  const [night, setNight] = useState('natal');
+  const [night, setNight] = useState(theme);
+  const setTheme = useCallback((t) => { setThemeRaw(t); setNight(t); setMood(t); }, []);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
 
@@ -459,16 +570,17 @@ function Convite() {
 
   return (
     <>
-      {intro && <Intro onDone={endIntro} />}
-      <div className={`mood mood-${mood}`} aria-hidden="true"><i className="m-natal" /><i className="m-ano-novo" /></div>
+      {intro && <Intro onDone={endIntro} theme={theme} />}
+      <div className={`mood mood-${mood} theme-${theme}`} aria-hidden="true"><i className="m-natal" /><i className="m-ano-novo" /></div>
       <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true" />
       <header className={`top${solid ? ' solid' : ''}`}>
         <button type="button" className="brand" onClick={() => go('inicio')}><img src="./kit/selo-cor.svg" alt="" className="top-logo" /><span>ABT Restaurante</span></button>
         <span className="top-ev">24 e 31 de dezembro · <b>Detalhes em breve</b></span>
       </header>
       <main>
-        <Hero guest={guest} play={play} />
+        <Hero guest={guest} play={play} theme={theme} setTheme={setTheme} />
         <Festas onOpen={setSheet} setMood={setMood} />
+        <Comidas theme={theme} setTheme={setTheme} />
         <div id="menu">{reduce ? <MesaEstatica /> : <MesaImersiva />}</div>
         <section id="casa" className="sec">
           <SecHead eyebrow="O seu lugar" title="Onde vai celebrar" />
@@ -486,7 +598,7 @@ function Convite() {
       <nav className="bar" aria-label="Navegação">
         <button type="button" onClick={() => go('inicio')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" /></svg>Início</button>
         <button type="button" onClick={() => go('festas')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.6-.8z" /></svg>Festas</button>
-        <button type="button" onClick={() => go('menu')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11" /></svg>Menu</button>
+        <button type="button" onClick={() => go('comidas')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11" /></svg>Menu</button>
         <button type="button" onClick={() => go('casa')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M10 20v-6h4v6" /></svg>A casa</button>
         <button type="button" className="bar-cta" onClick={() => go('reservar')}>Reservar</button>
       </nav>
