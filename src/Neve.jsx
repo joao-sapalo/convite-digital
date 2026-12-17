@@ -25,6 +25,7 @@ export default function Neve() {
     const tick = (t) => {
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#fff';   // redimensionar o canvas apaga o estilo: volta a pôr-se a cada quadro
       const wind = Math.sin(t / 4000) * 12;
       for (const f of flakes) {
         f.sw += f.swv * dt;

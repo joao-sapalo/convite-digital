@@ -214,6 +214,9 @@ export default function FestaFX({ bolas = true, fogos = true }) {
       if (fogos && acc > h * 0.55 && now - lastShow > 1600) { acc = 0; lastShow = now; show(); }
     };
     addEventListener('scroll', onScroll, { passive: true });
+    // outras partes da página podem pedir um espectáculo: dispatchEvent(new Event('festa:fogos'))
+    const onAsk = () => { if (fogos) { lastShow = performance.now(); show(); } };
+    addEventListener('festa:fogos', onAsk);
     const first = fogos && setTimeout(show, 2200);   // um primeiro espectáculo pouco depois de abrir
 
     const tick = (ms) => {
@@ -260,7 +263,7 @@ export default function FestaFX({ bolas = true, fogos = true }) {
     document.addEventListener('visibilitychange', vis);
     return () => {
       cancelAnimationFrame(raf); clearTimeout(first);
-      removeEventListener('resize', size); removeEventListener('scroll', onScroll); document.removeEventListener('visibilitychange', vis);
+      removeEventListener('resize', size); removeEventListener('scroll', onScroll); removeEventListener('festa:fogos', onAsk); document.removeEventListener('visibilitychange', vis);
     };
   }, []);
   return (
