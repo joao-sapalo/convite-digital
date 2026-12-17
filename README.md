@@ -7,7 +7,7 @@ Pacote digital do ABT Restaurante, feito com Vite, React, three.js (react-three-
 | `index.html` | Apresentação animada das propostas de logotipo 3D |
 | `kit.html` | Kit do Selo da casa: SVG, ícones de app e convites em PNG |
 | `convites.html` | Convites animados de Véspera de Natal (`#natal`) e Passagem de Ano (`#ano-novo`) |
-| `site.html` | Site imersivo: abertura de Natal e Ano Novo, entrada no restaurante, menu com os pratos, festas e reservas |
+| `site.html` | Site imersivo: entrada no restaurante, faixa de Natal e Ano Novo, menu com os pratos, festas e reservas |
 | `selo.html` | Apresentação animada do logótipo escolhido, o Selo da casa |
 
 ## Comandos

@@ -1,7 +1,7 @@
-// Natal e Passagem de Ano no site: abertura festiva, noites em ecrã inteiro, mesas de festa e brilhos.
+// Natal e Passagem de Ano no site: faixa das festas abaixo do vídeo de entrada, noites em ecrã inteiro, mesas de festa e brilhos.
 // Fotos em public/festas/ (tools/festas-img.mjs). Direitos de uso das fotos a confirmar antes da publicação final.
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion, useInView } from 'framer-motion';
 import { THEMES } from './festas-data.jsx';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -24,53 +24,34 @@ export function Brilhos({ few }) {
   );
 }
 
-/* ---------- Abertura: as festas em ecrã inteiro antes de entrar no restaurante ---------- */
+/* ---------- Faixa das festas, logo abaixo do vídeo de entrada: as fotos passam sozinhas enquanto se vê ---------- */
 const SLIDES = [
   { img: 'natal-arvore', k: 'natal', date: '24 de dezembro', pos: '50% 40%' },
   { img: 'natal-maos', k: 'natal', date: '24 de dezembro', pos: '60% 50%' },
+  { img: 'natal-bolas', k: 'natal', date: '24 de dezembro', pos: '50% 60%' },
   { img: 'ano-estrelinhas', k: 'ano-novo', date: '31 de dezembro', pos: '50% 45%' },
   { img: 'ano-brinde', k: 'ano-novo', date: '31 de dezembro', pos: '50% 50%' },
 ];
-const SLIDE = 2.6; // segundos por foto
+const SLIDE = 3.2; // segundos por foto
 
-export function FestaIntro({ onDone }) {
+export function FestaFaixa() {
+  const ref = useRef();
+  const inView = useInView(ref, { amount: 0.35 });
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
   const small = mobile();
   const s = SLIDES[i], T = THEMES[s.k];
 
   useEffect(() => {
-    document.documentElement.style.overflow = 'hidden';
-    return () => { document.documentElement.style.overflow = ''; };
-  }, []);
-  useEffect(() => {
-    const t = setTimeout(() => (i < SLIDES.length - 1 ? setI(i + 1) : onDone()), SLIDE * 1000 + (i === 0 ? 600 : 0));
+    if (!inView || reduce) return;
+    const t = setTimeout(() => setI((i + 1) % SLIDES.length), SLIDE * 1000);
     return () => clearTimeout(t);
-  }, [i]);
-  useEffect(() => {
-    // rodar a roda, deslizar o dedo ou carregar numa tecla entra no restaurante
-    // só um gesto a sério conta: roda com algum curso, ou o dedo a deslizar mais de 40 px
-    const t0 = performance.now();
-    let y0 = null;
-    const go = () => { if (performance.now() - t0 > 700) onDone(); };
-    const wheel = (e) => Math.abs(e.deltaY) > 12 && go();
-    const start = (e) => { y0 = e.touches[0]?.clientY ?? null; };
-    const move = (e) => { if (y0 != null && Math.abs((e.touches[0]?.clientY ?? y0) - y0) > 40) go(); };
-    const key = (e) => ['Escape', 'Enter', 'ArrowDown', 'PageDown', ' '].includes(e.key) && go();
-    addEventListener('wheel', wheel, { passive: true });
-    addEventListener('touchstart', start, { passive: true });
-    addEventListener('touchmove', move, { passive: true });
-    addEventListener('keydown', key);
-    return () => { removeEventListener('wheel', wheel); removeEventListener('touchstart', start); removeEventListener('touchmove', move); removeEventListener('keydown', key); };
-  }, []);
-  // pré-carrega as fotos seguintes
-  useEffect(() => { SLIDES.forEach((x) => { new Image().src = foto(x.img, small); }); }, []);
-
-  const festas = () => { onDone(); setTimeout(() => document.getElementById('eventos')?.scrollIntoView({ behavior: 'smooth' }), 650); };
+  }, [i, inView, reduce]);
+  // pré-carrega as fotos quando a faixa se aproxima
+  useEffect(() => { if (inView) SLIDES.forEach((x) => { new Image().src = foto(x.img, small); }); }, [inView]);
 
   return (
-    <motion.div className="festa-intro" role="dialog" aria-modal="true" aria-label="Natal e Passagem de Ano no ABT Restaurante"
-      initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.7, ease: EASE } }}>
+    <section ref={ref} className="festa-faixa" aria-label="Natal e Passagem de Ano no ABT Restaurante">
       <AnimatePresence initial={false}>
         <motion.img key={s.img} className="fi-img" src={foto(s.img, small)} alt="" style={{ objectPosition: s.pos }}
           initial={{ opacity: 0, scale: reduce ? 1 : 1.18 }} animate={{ opacity: 1, scale: reduce ? 1 : 1.04 }} exit={{ opacity: 0 }}
@@ -79,29 +60,26 @@ export function FestaIntro({ onDone }) {
       <div className="fi-shade" />
       <Brilhos />
       <div className="fi-copy">
-        <motion.p className="fi-kicker" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.8, ease: EASE }}>
-          ABT Restaurante · Festas
-        </motion.p>
+        <p className="fi-kicker">ABT Restaurante · Festas</p>
         <AnimatePresence mode="wait">
           <motion.div key={s.k} className="fi-title" initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: -20, filter: 'blur(6px)' }} transition={{ duration: 0.8, ease: EASE }}>
             <span className="fi-feliz">{T.intro}</span>
-            <h1>{lines(T.title)}</h1>
+            <h2>{lines(T.title)}</h2>
             <p className="fi-date">{s.date}</p>
           </motion.div>
         </AnimatePresence>
-        <motion.div className="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
-          <button className="btn" onClick={onDone} autoFocus>Entrar no restaurante</button>
-          <button className="btn ghost" onClick={festas}>Ver as festas</button>
-        </motion.div>
+        <div className="cta">
+          <a className="btn" href="#eventos">Ver as festas</a>
+          <a className="btn ghost" href="#reservas">Reservar mesa</a>
+        </div>
       </div>
       <div className="fi-dots" aria-hidden="true">
         {SLIDES.map((x, j) => (
-          <b key={x.img}>{j === i && <motion.i initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: SLIDE + (j === 0 ? 0.6 : 0), ease: 'linear' }} />}{j < i && <i style={{ width: '100%' }} />}</b>
+          <b key={x.img}>{j === i && inView && <motion.i key={i} initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: reduce ? 0 : SLIDE, ease: 'linear' }} />}{j < i && <i style={{ width: '100%' }} />}</b>
         ))}
       </div>
-      <button className="fi-skip" onClick={onDone}>Saltar</button>
-    </motion.div>
+    </section>
   );
 }
 

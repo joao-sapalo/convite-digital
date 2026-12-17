@@ -4,7 +4,7 @@ import {
   motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, animate, useReducedMotion,
 } from 'framer-motion';
 import { Entrada, HeaderSelo } from './Entrada.jsx';
-import { FestaIntro, Festas, Brilhos, foto } from './Festas.jsx';
+import { FestaFaixa, Festas, Brilhos, foto } from './Festas.jsx';
 import { DISHES, CATS } from './menu-data.js';
 import './site.css';
 
@@ -143,7 +143,6 @@ function Route() {
 
 function Site() {
   const [open, setOpen] = useState(null);
-  const [intro, setIntro] = useState(true);
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40));
@@ -157,7 +156,8 @@ function Site() {
       </header>
       <Route />
       <main>
-        <Entrada ready={!intro} />
+        <Entrada />
+        <FestaFaixa />
         <Menu onOpen={setOpen} />
 
         <Reveal as="section" id="casa" className="casa festivo" style={{ '--fundo': `url(${foto('natal-bolas')})` }}>
@@ -186,7 +186,6 @@ function Site() {
         <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" />
         <span>Fotos e nomes dos pratos a confirmar · Feito por ABT Studio</span>
       </footer>
-      <AnimatePresence>{intro && <FestaIntro onDone={() => setIntro(false)} />}</AnimatePresence>
       <AnimatePresence>{open && <DishView d={open} onClose={() => setOpen(null)} />}</AnimatePresence>
     </>
   );
