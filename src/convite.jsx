@@ -8,7 +8,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { Selo } from './Logos.jsx';
 import { THEMES, COMIDAS } from './festas-data.jsx';
-import { Arvore, Gorro, Bolas, Presentes, Luzes } from './NatalDeco.jsx';
+import { Gorro, Bolas, Luzes } from './NatalDeco.jsx';
 import Neve from './Neve.jsx';
 import './convite.css';
 
@@ -238,7 +238,6 @@ function Hero({ guest, play, theme, setTheme }) {
         <div className="deco-hero" aria-hidden="true">
           <Luzes />
           <Bolas className="bolas-hero" items={[[10, 26, '#F7801E'], [24, 50, '#FFD873'], [38, 18, '#FFF3DC'], [52, 40, '#F7801E']]} />
-          <div className="tree-spot"><Arvore /><Presentes /></div>
         </div>
       )}
       <div className="hero-shade" />

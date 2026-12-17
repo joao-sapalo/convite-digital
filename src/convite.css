@@ -272,9 +272,6 @@ button{cursor:pointer}
 @keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .bolas-hero{left:0;right:0;top:calc(84px + env(safe-area-inset-top));height:0}
 .bolas-hero .bola{width:26px}.bolas-hero .bola svg{width:26px;height:32.5px}
-.tree-spot{position:absolute;right:12px;top:calc(70px + env(safe-area-inset-top));width:78px;display:grid;justify-items:center;opacity:0;animation:up-in 1s .6s var(--ease) forwards}
-.tree-spot .arvore{width:100%;height:auto;filter:drop-shadow(0 0 18px rgba(247,128,30,.35))}
-.tree-spot .presentes{width:92%;margin-top:-12px}
 .ar-star{transform-origin:60px 16px;animation:star 3s ease-in-out infinite}
 @keyframes star{50%{transform:scale(1.18) rotate(12deg)}}
 .ar-halo{animation:bulb 1.8s ease-in-out infinite alternate}
@@ -295,15 +292,11 @@ button{cursor:pointer}
 .ev-azevinho{position:absolute;left:14px;top:30px;width:58px;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .comidas{position:relative}
 .bolas-sec{left:0;right:0;top:0;height:0}
-.foot-deco{display:flex;align-items:flex-end;justify-content:center;gap:0;margin-bottom:10px}
-.foot-deco .arvore{width:110px;height:auto}
-.foot-deco .presentes{width:86px;margin:0 -8px}
 @media (min-width:700px){
-  .tree-spot{right:6%;top:auto;bottom:120px;width:200px}
   .bolas-hero{left:auto;right:30%;width:300px}
   .gorro-top{width:28px}
 }
-@media (prefers-reduced-motion:reduce){.tree-spot,.gorro-intro{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gorro-intro{opacity:1}}
 /* comidas só com fotos */
 .food-photo{grid-column:1/-1}
 .food-feature{grid-template-columns:1fr}
