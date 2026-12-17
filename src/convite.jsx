@@ -327,6 +327,29 @@ function Onde() {
   );
 }
 
+/* ---------- Calendário ---------- */
+// iPhone/Mac: ficheiro .ics (abre no Calendário); outros: Google Calendar. Hora proposta: 19h30 (Luanda, UTC+1), 4 horas.
+const utc = (iso, plusH = 0) => new Date(new Date(iso).getTime() + plusH * 36e5).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+function addCalendario(e) {
+  const titulo = `${e.title} no ABT Restaurante`;
+  const local = `ABT Restaurante, ${LOCAL.zona} (${LOCAL.ref})`;
+  const nota = `A partir das 19h30. Reservas pelo WhatsApp ${WA_TXT}.`;
+  const ini = utc(e.at), fim = utc(e.at, 4);
+  if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) {
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ABT Restaurante//Convite//PT', 'BEGIN:VEVENT',
+      `UID:${ini}-abt-restaurante`, `DTSTAMP:${utc(new Date().toISOString())}`, `DTSTART:${ini}`, `DTEND:${fim}`,
+      `SUMMARY:${titulo}`, `LOCATION:${local.replace(/,/g, '\\,')}`, `DESCRIPTION:${nota.replace(/,/g, '\\,')}`,
+      'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', `DESCRIPTION:${titulo}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'abt-restaurante.ics' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } else {
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: titulo, dates: `${ini}/${fim}`, location: local, details: nota });
+    window.open(`https://calendar.google.com/calendar/render?${q}`, '_blank', 'noopener');
+  }
+}
+
 /* ---------- 7. Confirmar ---------- */
 function Confirmar({ guest, night, setNight }) {
   const [people, setPeople] = useState(2);
@@ -362,6 +385,10 @@ function Confirmar({ guest, night, setNight }) {
         <label>O seu nome<input value={name} onChange={(x) => setName(x.target.value)} autoComplete="name" maxLength={60} required /></label>
         <button className="btn btn-laranja" type="submit">Pedir a mesa pelo WhatsApp</button>
         <p className="nota">O pedido segue para o WhatsApp do restaurante ({WA_TXT}), que confirma a disponibilidade.</p>
+        <button className="btn btn-cal" type="button" onClick={() => addCalendario(e)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" /></svg>
+          Adicionar ao calendário
+        </button>
       </form>
       <form className="passar" onSubmit={passar}>
         <p className="ementa-tit">Passe o convite</p>
