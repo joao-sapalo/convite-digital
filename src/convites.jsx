@@ -30,7 +30,7 @@ const INVITES = {
     dishes: ['carne-salteada', 'peixe-grelhado', 'kizaca-funge'],
   },
 };
-const DETAILS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Reservas', 'Contacto a indicar']];
+const DETAILS = [['Hora', 'A partir das 19h30'], ['Ementa', 'A indicar'], ['Reservas', 'WhatsApp 950 927 501']];
 const EASE = [0.22, 1, 0.36, 1];
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.9 } }, exit: { transition: { staggerChildren: 0.02, staggerDirection: -1 } } };
@@ -250,10 +250,10 @@ function App() {
               {DETAILS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </motion.dl>
             <motion.div variants={item} className="actions">
-              <span className="btn" aria-disabled="true">Reservar mesa</span>
+              <a className="btn" href={`https://wa.me/244950927501?text=${encodeURIComponent(`Olá! Gostaria de reservar uma mesa no ABT Restaurante para a ${I.title} (${I.date}).`)}`} target="_blank" rel="noopener">Reservar mesa</a>
               <button className="ghost" onClick={share}>{copied ? 'Ligação copiada' : 'Copiar ligação'}</button>
             </motion.div>
-            <motion.p variants={item} className="note">O botão de reserva liga-se ao contacto do restaurante quando ele for indicado.</motion.p>
+            <motion.p variants={item} className="note">Bairro Azul, Luanda · a reserva segue pelo WhatsApp do restaurante.</motion.p>
           </motion.div>
         </AnimatePresence>
       </motion.article>

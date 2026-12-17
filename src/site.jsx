@@ -5,10 +5,19 @@ import {
 } from 'framer-motion';
 import { Entrada, HeaderSelo } from './Entrada.jsx';
 import { FestaFaixa, Festas, Brilhos, foto } from './Festas.jsx';
+import Neve from './Neve.jsx';
 import { DISHES, CATS } from './menu-data.js';
 import './site.css';
 
 const EASE = [0.22, 1, 0.36, 1];
+
+// Contactos do restaurante. O horário é uma proposta, a confirmar pelo restaurante.
+const WA = '244950927501';
+const WA_TXT = '950 927 501';
+const MORADA = 'Bairro Azul, Luanda';
+const MAPA = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('EasyDNA Angola, Bairro Azul, Luanda')}`;
+const HORARIO = ['Terça a domingo, das 12h00 às 23h00', 'À segunda-feira está fechado'];
+const PEDIDO = 'Olá! Gostaria de reservar uma mesa no ABT Restaurante.';
 const up = { hidden: { opacity: 0, y: 40 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } } };
 const img = (id, small) => `./menu/${id}${small ? '-p' : ''}.webp`;
 
@@ -154,6 +163,7 @@ function Site() {
           <a href="#menu">Menu</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a><a href="#reservas" className="pill">Reservar</a>
         </nav>
       </header>
+      <Neve />
       <Route />
       <main>
         <Entrada />
@@ -175,16 +185,19 @@ function Site() {
           <Brilhos few />
           <motion.h2 variants={up}>Reserve a sua mesa</motion.h2>
           <motion.dl variants={up}>
-            <div><dt>Telefone e WhatsApp</dt><dd>A indicar</dd></div>
-            <div><dt>Morada</dt><dd>A indicar</dd></div>
-            <div><dt>Horário</dt><dd>A indicar</dd></div>
+            <div><dt>Telefone e WhatsApp</dt><dd><a href={`https://wa.me/${WA}`} target="_blank" rel="noopener">{WA_TXT}</a></dd></div>
+            <div><dt>Morada</dt><dd><a href={MAPA} target="_blank" rel="noopener">{MORADA}</a></dd></div>
+            <div><dt>Horário</dt><dd>{HORARIO[0]}<small>{HORARIO[1]}</small></dd></div>
           </motion.dl>
-          <motion.p variants={up} className="muted">Assim que o contacto estiver definido, o botão abre a conversa de WhatsApp com a mesa já pedida.</motion.p>
+          <motion.div variants={up} className="res-cta">
+            <a className="btn dark" href={`https://wa.me/${WA}?text=${encodeURIComponent(PEDIDO)}`} target="_blank" rel="noopener">Reservar pelo WhatsApp</a>
+            <a className="btn outline" href={MAPA} target="_blank" rel="noopener">Ver no mapa</a>
+          </motion.div>
         </Reveal>
       </main>
       <footer className="foot">
         <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" />
-        <span>Fotos e nomes dos pratos a confirmar · Feito por ABT Studio</span>
+        <span>{MORADA} · <a href={`https://wa.me/${WA}`} target="_blank" rel="noopener">WhatsApp {WA_TXT}</a> · Feito por ABT Studio</span>
       </footer>
       <AnimatePresence>{open && <DishView d={open} onClose={() => setOpen(null)} />}</AnimatePresence>
     </>

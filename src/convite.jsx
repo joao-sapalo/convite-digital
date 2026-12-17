@@ -20,7 +20,7 @@ const WA_LEGIVEL = '950 927 501';
 const LOCAL = { zona: 'Bairro Azul, Luanda', ref: 'Perto da EasyDNA Angola' };
 const MAPA = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('EasyDNA Angola, Bairro Azul, Luanda')}`;
 
-// Datas confirmadas. Hora, ementa e preço ainda não foram dados: ficam "a indicar".
+// Datas confirmadas. A hora é uma proposta, a confirmar pelo restaurante; ementa e preço ficam "a indicar".
 const EVENTS = {
   natal: {
     title: 'Véspera de Natal', when: 'Quinta-feira, 24 de dezembro', at: '2026-12-24T00:00:00+01:00',
@@ -33,7 +33,7 @@ const EVENTS = {
     lead: 'Despedimo-nos de 2026 à mesa e recebemos 2027 juntos, com a cozinha da casa.',
   },
 };
-const FACTS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Por pessoa', 'A indicar'], ['Reservas', `WhatsApp ${WA_LEGIVEL}`], ['Local', LOCAL.zona]];
+const FACTS = [['Hora', 'A partir das 19h30'], ['Ementa', 'A indicar'], ['Por pessoa', 'A indicar'], ['Reservas', `WhatsApp ${WA_LEGIVEL}`], ['Local', LOCAL.zona]];
 
 const CASA = [
   { video: true, src: './video/homepage-poster.webp', pos: '50% 50%', tag: 'A entrada', title: 'Entre connosco', text: 'Da porta à mesa: assim se chega ao ABT Restaurante.', dur: 16000 },

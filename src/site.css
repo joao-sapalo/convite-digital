@@ -205,7 +205,7 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.05;color:#fff}
 /* fundos festivos nas secções */
 .festivo{position:relative;isolation:isolate}
 .casa.festivo::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(180deg,#171717,rgba(23,23,23,.6) 22%,rgba(23,23,23,.7) 78%,#120B07),var(--fundo) center/cover no-repeat;filter:saturate(1.1)}
-.reservas.festivo{overflow:hidden;background:linear-gradient(90deg,#F7801E 0,#F7801E 46%,rgba(247,128,30,.78) 64%,rgba(247,128,30,.15)),var(--fundo) right center/cover no-repeat}
+.reservas.festivo{overflow:hidden;background:linear-gradient(90deg,#F7801E 0,#F7801E 62%,rgba(247,128,30,.8) 74%,rgba(247,128,30,.12)),var(--fundo) right center/cover no-repeat}
 .reservas.festivo>*{position:relative;z-index:2}
 .reservas.festivo .brilhos{position:absolute;z-index:1}
 
@@ -239,3 +239,16 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.05;color:#fff}
   .noite .cta,.noite.right .cta{justify-content:flex-start}
   .reservas.festivo{background-size:auto,cover;background-position:0 0,center bottom}
 }
+
+/* neve por todo o site */
+.neve{position:fixed;inset:0;width:100vw;height:100vh;z-index:18;pointer-events:none;filter:drop-shadow(0 0 2px rgba(255,255,255,.5))}
+
+/* reservas com contactos */
+.reservas dd a{text-decoration:none;border-bottom:2px solid rgba(23,23,23,.35)}
+.reservas dd a:hover{border-color:#171717}
+.reservas dd small{display:block;margin-top:4px;font-size:14px;font-weight:600;color:#3A2A1C}
+.res-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.btn.dark{background:#171717;color:#FFF3DC}
+.btn.outline{background:transparent;color:#171717;box-shadow:inset 0 0 0 2px #171717}
+.foot a{color:#F7801E;text-decoration:none}
+.res-cta .btn{white-space:nowrap}
