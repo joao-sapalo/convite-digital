@@ -1,0 +1,52 @@
+{
+  "_leia": "Dados do Pack Festas. Para outro restaurante, mude só este ficheiro (e as fotos e o logótipo) e corra: node tools/pack-festas/gerar.mjs",
+  "restaurante": "ABT Restaurante",
+  "logo": "../../public/kit/selo-cor.svg",
+  "logoHorizontal": "../../public/kit/logo-horizontal-negativo.svg",
+  "whatsapp": "950 927 501",
+  "instagram": "@abtrestaurante",
+  "marcaDemo": "Exemplo de demonstração",
+  "natal": {
+    "titulo": "Menu de Natal",
+    "datas": "24 e 25 de dezembro",
+    "inclui": ["Entrada", "Prato", "Sobremesa"],
+    "preco": "35 000 Kz",
+    "porPessoa": "por pessoa"
+  },
+  "reveillon": {
+    "titulo": "Réveillon",
+    "data": "31 de dezembro",
+    "ano": "2027",
+    "inclui": ["Cocktail de boas-vindas", "Jantar do chef", "Espumante à meia-noite"],
+    "preco": "55 000 Kz",
+    "porPessoa": "por pessoa",
+    "ultimas": "Últimas reservas até 29 de dezembro"
+  },
+  "horario": [
+    ["24", "dezembro", "Véspera de Natal", "12h – 23h"],
+    ["25", "dezembro", "Dia de Natal", "12h – 17h"],
+    ["31", "dezembro", "Réveillon", "19h – 02h"],
+    ["1", "janeiro", "Ano Novo", "Fechado"]
+  ],
+  "pratos": [
+    { "foto": "fotos/peixe-grelhado.jpg", "nome": "Peixe grelhado com limão", "menu": "natal" },
+    { "foto": "fotos/mesa-salmao.jpg", "nome": "Salmão à luz das velas", "menu": "natal" },
+    { "foto": "fotos/sobremesa-brownie.jpg", "nome": "Brownie de chocolate", "menu": "natal" },
+    { "foto": "fotos/prato-escuro.jpg", "nome": "Entrada do chef", "menu": "reveillon" }
+  ],
+  "fotos": {
+    "menuNatal": "fotos/peixe-grelhado.jpg",
+    "reveillon": "fotos/brinde-dourado.jpg",
+    "horario": "fotos/sala-velas.jpg",
+    "feliz": "fotos/velas-mesa.jpg",
+    "anoNovo": "fotos/brinde-escuro.jpg",
+    "destaque": "fotos/prato-laranja.jpg",
+    "destaqueNome": "Caranguejo recheado",
+    "destaqueMenu": "natal",
+    "ultimas": "fotos/casal-festa.jpg"
+  },
+  "frases": {
+    "natal": "Obrigado por partilharem a mesa connosco este ano. Feliz Natal!",
+    "anoNovo": "Que 2027 traga mesas cheias e boas conversas. Obrigado por estarem connosco."
+  }
+}
