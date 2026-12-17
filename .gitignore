@@ -6,3 +6,5 @@ dist/
 tools/guia/guia.html
 tools/pack-festas/render-*.html
 tools/links/links.html
+tools/dossier/*.local.txt
+tools/dossier/_tmp.html
