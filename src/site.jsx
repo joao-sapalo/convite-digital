@@ -4,6 +4,7 @@ import {
   motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, animate, useReducedMotion,
 } from 'framer-motion';
 import { Entrada, HeaderSelo } from './Entrada.jsx';
+import { FestaIntro, Festas, Brilhos, foto } from './Festas.jsx';
 import { DISHES, CATS } from './menu-data.js';
 import './site.css';
 
@@ -142,6 +143,7 @@ function Route() {
 
 function Site() {
   const [open, setOpen] = useState(null);
+  const [intro, setIntro] = useState(true);
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   useMotionValueEvent(scrollY, 'change', (v) => setSolid(v > 40));
@@ -155,10 +157,10 @@ function Site() {
       </header>
       <Route />
       <main>
-        <Entrada />
+        <Entrada ready={!intro} />
         <Menu onOpen={setOpen} />
 
-        <Reveal as="section" id="casa" className="casa">
+        <Reveal as="section" id="casa" className="casa festivo" style={{ '--fundo': `url(${foto('natal-bolas')})` }}>
           <motion.div variants={up} className="casa-img"><img src={img('peixe-grelhado')} alt="Peixe grelhado com acompanhamentos" /></motion.div>
           <div className="casa-copy">
             <motion.p variants={up} className="eyebrow">A casa</motion.p>
@@ -167,20 +169,10 @@ function Site() {
           </div>
         </Reveal>
 
-        <Reveal as="section" id="eventos" className="eventos">
-          <motion.p variants={up} className="eyebrow">Eventos</motion.p>
-          <motion.h2 variants={up}>Natal e Passagem de Ano no ABT</motion.h2>
-          <div className="ev-grid">
-            {[['natal', 'Véspera de Natal', '24 de dezembro'], ['ano-novo', 'Passagem de Ano', '31 de dezembro']].map(([k, t, dt]) => (
-              <motion.a key={k} variants={up} href={`./convites.html#${k}`} className="ev" whileHover={{ y: -10, rotate: -0.8 }}>
-                <img src={`./convites/convite-${k}.png`} alt={`Convite: ${t}`} />
-                <span><b>{t}</b>{dt} · ver o convite</span>
-              </motion.a>
-            ))}
-          </div>
-        </Reveal>
+        <Festas />
 
-        <Reveal as="section" id="reservas" className="reservas">
+        <Reveal as="section" id="reservas" className="reservas festivo" style={{ '--fundo': `url(${foto('ano-brinde')})` }}>
+          <Brilhos few />
           <motion.h2 variants={up}>Reserve a sua mesa</motion.h2>
           <motion.dl variants={up}>
             <div><dt>Telefone e WhatsApp</dt><dd>A indicar</dd></div>
@@ -194,6 +186,7 @@ function Site() {
         <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" />
         <span>Fotos e nomes dos pratos a confirmar · Feito por ABT Studio</span>
       </footer>
+      <AnimatePresence>{intro && <FestaIntro onDone={() => setIntro(false)} />}</AnimatePresence>
       <AnimatePresence>{open && <DishView d={open} onClose={() => setOpen(null)} />}</AnimatePresence>
     </>
   );

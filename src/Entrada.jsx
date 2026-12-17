@@ -1,5 +1,5 @@
 // Entrada no restaurante: o vídeo «homepage» abre sozinho até ao letreiro e depois avança e recua com o scroll.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { motion, useScroll, useTransform, useMotionValue, animate, useReducedMotion } from 'framer-motion';
@@ -42,12 +42,13 @@ function Beat({ vt, at, children, className = '' }) {
   return <motion.div className={`beat ${className}`} style={{ opacity: o, y }}>{children}</motion.div>;
 }
 
-export function Entrada() {
+export function Entrada({ ready = true }) {
   const ref = useRef(), video = useRef();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const intro = useMotionValue(0);   // parte que toca sozinha
   const vt = useMotionValue(0);      // tempo atual do vídeo, para as frases
   const reduce = useReducedMotion();
+  const [loaded, setLoaded] = useState(false);
 
   // carrega o vídeo inteiro em memória: assim o scroll salta para qualquer frame sem esperar pela rede
   useEffect(() => {
@@ -56,13 +57,21 @@ export function Entrada() {
     let url, alive = true;
     const start = () => {
       v.play().then(() => v.pause()).catch(() => {});
-      if (reduce) intro.set(INTRO); else animate(intro, INTRO, { duration: INTRO, ease: 'linear', delay: 0.3 });
+      setLoaded(true);
     };
     v.addEventListener('loadeddata', start, { once: true });
     fetch(src).then((r) => r.blob()).then((b) => { if (!alive) return; url = URL.createObjectURL(b); v.src = url; })
       .catch(() => { if (alive) v.src = src; });
     return () => { alive = false; v.removeEventListener('loadeddata', start); if (url) URL.revokeObjectURL(url); };
   }, []);
+
+  // a rua e o letreiro só tocam sozinhos depois da abertura das festas
+  useEffect(() => {
+    if (!loaded || !ready) return;
+    if (reduce) { intro.set(INTRO); return; }
+    const c = animate(intro, INTRO, { duration: INTRO, ease: 'linear', delay: 0.3 });
+    return () => c.stop();
+  }, [loaded, ready]);
 
   // segue o scroll com suavidade: o tempo do vídeo aproxima-se do alvo a cada frame
   useEffect(() => {
