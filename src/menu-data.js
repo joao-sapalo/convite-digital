@@ -1,5 +1,5 @@
 // Nomes e descrições escritos a partir das fotos: a confirmar pelo restaurante. Preços por indicar.
-export const CATS = ['Todos', 'Da terra', 'Grelhados', 'Para todos'];
+export const CATS = ['Todos', 'Da terra', 'Grelhados'];
 
 export const DISHES = [
   { id: 'muamba-galinha', cat: 'Da terra', name: 'Muamba de galinha', bg: '#2B1609',
@@ -23,7 +23,4 @@ export const DISHES = [
   { id: 'kizaca-mandioca', cat: 'Da terra', name: 'Kizaca com dobrada', bg: '#14200F',
     desc: 'Folhas de mandioca pisadas, cozinhadas com dobrada e jindungo, com mandioca cozida.',
     tags: ['Folha de mandioca', 'Dobrada', 'Jindungo', 'Mandioca'] },
-  { id: 'hamburguer', cat: 'Para todos', name: 'Hambúrguer da casa', bg: '#1E1410',
-    desc: 'Duplo de carne, queijo derretido, bacon, alface e tomate, com batata frita e o molho da casa.',
-    tags: ['Carne', 'Queijo', 'Bacon', 'Batata frita'] },
 ];

@@ -222,3 +222,20 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.05;color:#fff}
   .reservas.festivo{background:linear-gradient(180deg,#F7801E 0,#F7801E 60%,rgba(247,128,30,.7)),var(--fundo) center bottom/cover no-repeat}
 }
 @media (prefers-reduced-motion:reduce){.brilhos{display:none}}
+
+/* qualidade das fotos: a foto nítida nunca passa do tamanho real; o fundo é a mesma foto desfocada */
+.fi-blur{filter:blur(26px) brightness(.62) saturate(1.2)}
+.fi-frame{position:absolute;z-index:1;top:96px;bottom:110px;right:clamp(18px,6vw,96px);width:min(46vw,1000px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.fi-foto{position:absolute;width:auto;height:auto;object-fit:contain;border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(246,199,107,.3)}
+.noite-foto{position:absolute;z-index:0;right:clamp(18px,6vw,96px);top:calc(50% - min(34vh,500px));width:auto;height:auto;max-width:min(1000px,44vw);max-height:min(68vh,1000px);border-radius:24px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(246,199,107,.3)}
+.reservas.festivo{background-size:auto,auto 100%;background-position:0 0,right center}
+@media (max-width:820px){
+  /* telemóvel: a foto em cima, o texto por baixo, sem se taparem */
+  .festa-faixa,.noite{flex-direction:column;justify-content:flex-start;align-items:stretch;height:auto;min-height:100vh;padding-top:84px}
+  .fi-frame{position:relative;top:auto;bottom:auto;left:auto;right:auto;width:auto;height:34vh;margin:0 18px}
+  .festa-faixa .fi-copy{padding-top:22px;padding-bottom:70px}
+  .noite-foto{position:relative;top:auto;left:auto;right:auto;align-self:center;max-width:calc(100% - 36px);max-height:34vh}
+  .noite .noite-copy{padding-top:22px;padding-bottom:64px}
+  .noite .cta,.noite.right .cta{justify-content:flex-start}
+  .reservas.festivo{background-size:auto,cover;background-position:0 0,center bottom}
+}

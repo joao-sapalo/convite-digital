@@ -18,7 +18,7 @@ const INVITES = {
     target: '2026-12-24T00:00:00+01:00',
     text: 'Uma mesa posta para quem mais gosta. Venha cear connosco na noite de consoada.',
     fx: 'luzes',
-    dishes: ['peixe-grelhado', 'kizaca-funge', 'carne-salteada', 'hamburguer'],
+    dishes: ['peixe-grelhado', 'kizaca-funge', 'carne-salteada'],
   },
   'ano-novo': {
     tab: 'Passagem de Ano',
@@ -27,7 +27,7 @@ const INVITES = {
     target: '2027-01-01T00:00:00+01:00',
     text: 'Despedimo-nos de 2026 à mesa e recebemos 2027 juntos, com a cozinha da casa.',
     fx: 'confetes',
-    dishes: ['carne-salteada', 'hamburguer', 'peixe-grelhado', 'kizaca-funge'],
+    dishes: ['carne-salteada', 'peixe-grelhado', 'kizaca-funge'],
   },
 };
 const DETAILS = [['Hora', 'A indicar'], ['Ementa', 'A indicar'], ['Reservas', 'Contacto a indicar']];

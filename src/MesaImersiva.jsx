@@ -11,7 +11,6 @@ export const PRATOS = [
   { id: 'peixe-grelhado', fx: 0.48, fy: 0.5, name: 'Peixe grelhado', line: 'Peixe inteiro na brasa, com feijão de óleo de palma, banana-pão, mandioca, farinha e molho cru.' },
   { id: 'kizaca-funge', fx: 0.4, fy: 0.8, name: 'Kizaca com funge', line: 'Kizaca com carne, feijão de óleo de palma e funge, como em casa.' },
   { id: 'carne-salteada', fx: 0.6, fy: 0.82, name: 'Carne salteada', line: 'Tiras de carne salteadas com pimento e cebola, arroz branco e batata frita.' },
-  { id: 'hamburguer', fx: 0.42, fy: 0.5, name: 'Hambúrguer da casa', line: 'Duplo de carne e queijo, com batata frita e o molho da casa.' },
 ];
 
 const GAP = 9;            // distância entre pratos, em profundidade

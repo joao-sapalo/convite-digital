@@ -26,11 +26,13 @@ export function Brilhos({ few }) {
 
 /* ---------- Faixa das festas, logo abaixo do vídeo de entrada: as fotos passam sozinhas enquanto se vê ---------- */
 const SLIDES = [
-  { img: 'natal-arvore', k: 'natal', date: '24 de dezembro', pos: '50% 40%' },
-  { img: 'natal-maos', k: 'natal', date: '24 de dezembro', pos: '60% 50%' },
-  { img: 'natal-bolas', k: 'natal', date: '24 de dezembro', pos: '50% 60%' },
-  { img: 'ano-estrelinhas', k: 'ano-novo', date: '31 de dezembro', pos: '50% 45%' },
-  { img: 'ano-brinde', k: 'ano-novo', date: '31 de dezembro', pos: '50% 50%' },
+  // w, h: tamanho real da foto. A foto nítida nunca é mostrada maior do que isto (não estica, não perde qualidade);
+  // o ecrã inteiro fica com a mesma foto desfocada por trás.
+  { img: 'natal-arvore', k: 'natal', date: '24 de dezembro', w: 1000, h: 1000 },
+  { img: 'natal-maos', k: 'natal', date: '24 de dezembro', w: 740, h: 506 },
+  { img: 'natal-bolas', k: 'natal', date: '24 de dezembro', w: 651, h: 447 },
+  { img: 'ano-estrelinhas', k: 'ano-novo', date: '31 de dezembro', w: 1600, h: 2400 },
+  { img: 'ano-brinde', k: 'ano-novo', date: '31 de dezembro', w: 755, h: 406 },
 ];
 const SLIDE = 3.2; // segundos por foto
 
@@ -53,11 +55,19 @@ export function FestaFaixa() {
   return (
     <section ref={ref} className="festa-faixa" aria-label="Natal e Passagem de Ano no ABT Restaurante">
       <AnimatePresence initial={false}>
-        <motion.img key={s.img} className="fi-img" src={foto(s.img, small)} alt="" style={{ objectPosition: s.pos }}
-          initial={{ opacity: 0, scale: reduce ? 1 : 1.18 }} animate={{ opacity: 1, scale: reduce ? 1 : 1.04 }} exit={{ opacity: 0 }}
+        <motion.img key={s.img} className="fi-img fi-blur" src={foto(s.img, true)} alt="" aria-hidden="true"
+          initial={{ opacity: 0, scale: 1.15 }} animate={{ opacity: 1, scale: reduce ? 1.15 : 1.25 }} exit={{ opacity: 0 }}
           transition={{ opacity: { duration: 1.1 }, scale: { duration: SLIDE + 1.4, ease: 'linear' } }} />
       </AnimatePresence>
       <div className="fi-shade" />
+      <div className="fi-frame">
+        <AnimatePresence initial={false}>
+          <motion.img key={s.img} className="fi-foto" src={foto(s.img, small)} alt="" width={s.w} height={s.h}
+            style={{ maxWidth: `min(${s.w}px, 100%)`, maxHeight: `min(${s.h}px, 100%)` }}
+            initial={{ opacity: 0, y: 30, rotate: reduce ? 0 : 1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.9, ease: EASE }} />
+        </AnimatePresence>
+      </div>
       <Brilhos />
       <div className="fi-copy">
         <p className="fi-kicker">ABT Restaurante · Festas</p>
@@ -84,16 +94,21 @@ export function FestaFaixa() {
 }
 
 /* ---------- Uma noite em ecrã inteiro, com a foto em parallax ---------- */
-function Noite({ k, img, date, side, pos }) {
+function Noite({ k, img, date, side, pos, w, h }) {
   const ref = useRef();
   const T = THEMES[k];
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['-12%', '12%']);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.22, 1.08, 1.22]);
+  const y = useTransform(scrollYProgress, [0, 1], ['-5%', '5%']);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.06, 1, 1.06]);
+  const fy = useTransform(scrollYProgress, [0, 1], ['6%', '-6%']);
   return (
     <section ref={ref} className={`noite ${side || ''}`} aria-label={k === 'natal' ? 'Véspera de Natal' : 'Passagem de Ano'}>
-      <motion.img className="noite-img" src={foto(img, mobile())} alt="" style={{ y, scale, objectPosition: pos }} />
+      <motion.img className={`noite-img ${w ? 'fi-blur' : ''}`} src={foto(img, !!w || mobile())} alt="" style={{ y, scale, objectPosition: pos }} />
       <div className="noite-shade" />
+      {w && (
+        <motion.img className="noite-foto" src={foto(img)} alt="" width={w} height={h} style={{ y: fy }}
+          initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 1, ease: EASE }} />
+      )}
       <Brilhos few />
       <motion.div className="noite-copy" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }}
         variants={{ show: { transition: { staggerChildren: 0.12 } } }}>
@@ -125,7 +140,7 @@ function Mesas() {
     <motion.div className="mesas-row" style={{ x }}>
       {list.map(([id, t], j) => (
         <figure key={`${id}-${j}`} className="mesa-foto">
-          <img src={foto(id, true)} alt={t} loading="lazy" />
+          <img src={foto(id)} alt={t} loading="lazy" />
           <figcaption>{t}</figcaption>
         </figure>
       ))}
@@ -153,7 +168,7 @@ export function Festas() {
         <h2>Natal e Passagem de Ano no ABT</h2>
         <p className="muted">Duas noites de festa, com a família e os amigos à mesa.</p>
       </header>
-      <Noite k="natal" img="natal-arvore" date="24 de dezembro" pos="50% 35%" />
+      <Noite k="natal" img="natal-enfeitar" date="24 de dezembro" pos="50% 50%" w={679} h={452} />
       <Noite k="ano-novo" img="ano-estrelinhas" date="31 de dezembro" side="right" pos="50% 40%" />
       <Mesas />
       <div className="ev-grid">

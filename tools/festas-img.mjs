@@ -1,6 +1,7 @@
 // Converte as fotos de Natal e Ano Novo (pastas natal-img e ano-novo do dossier) para WebP em public/festas/.
 // Uso: node tools/festas-img.mjs <pasta natal-img> <pasta ano-novo>
-// Cada foto sai em dois tamanhos: <nome>.webp (até 1600 px) e <nome>-m.webp (até 760 px, telemóvel).
+// Qualidade máxima: as fotos não são reduzidas (só a de 3000 px desce para 2400 px) e a compressão é leve.
+// <nome>.webp no tamanho original e <nome>-m.webp até 1200 px para o telemóvel (igual ao original quando este é menor).
 import sharp from 'sharp';
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
@@ -30,8 +31,9 @@ for (const [dir, file, name, crop] of MAP) {
     img = img.extract({ left: 0, top: Math.round(m.height * crop.top), width: m.width, height: Math.round(m.height * crop.height) });
     img = sharp(await img.toBuffer());
   }
-  await img.clone().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toFile(`public/festas/${name}.webp`);
-  await img.clone().resize({ width: 760, withoutEnlargement: true }).webp({ quality: 76 }).toFile(`public/festas/${name}-m.webp`);
+  const webp = { quality: 92, effort: 6, smartSubsample: true };
+  await img.clone().resize({ width: 2400, withoutEnlargement: true }).webp(webp).toFile(`public/festas/${name}.webp`);
+  await img.clone().resize({ width: 1200, withoutEnlargement: true }).webp(webp).toFile(`public/festas/${name}-m.webp`);
   const m = await sharp(`public/festas/${name}.webp`).metadata();
   console.log(name, `${m.width}x${m.height}`);
 }
