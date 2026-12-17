@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate,
 import { Selo } from './Logos.jsx';
 import { THEMES, COMIDAS } from './festas-data.jsx';
 import { Arvore, Gorro, Bolas, Presentes, Luzes } from './NatalDeco.jsx';
+import Neve from './Neve.jsx';
 import './convite.css';
 
 const EASE = [0.2, 0.8, 0.2, 1];
@@ -344,6 +345,28 @@ function Festas({ onOpen, setMood }) {
   );
 }
 
+/* ---------- Ambiente de festa: fotos de Natal e Ano Novo (public/festas, alta qualidade) ---------- */
+const FOTOS = {
+  natal: [['natal-maos', 'A bola na árvore'], ['natal-enfeitar', 'Enfeitar em família'], ['natal-bolas', 'Luzes de Natal'], ['natal-bola', 'A noite de 24'], ['ano-mesa-vermelha', 'A mesa posta']],
+  'ano-novo': [['ano-brinde', 'O brinde da meia-noite'], ['ano-mesa-branca', 'Mesa de Ano Novo'], ['ano-estrelinhas', 'Estrelinhas'], ['ano-mesa-vermelha', 'A mesa posta'], ['natal-bolas', 'Luzes da festa']],
+};
+function Ambiente({ theme }) {
+  return (
+    <section id="ambiente" className="sec ambiente">
+      <SecHead eyebrow="O ambiente" title="Noites de festa" text="Luzes, mesas postas e brindes: assim se vive a festa à mesa." />
+      <div className="amb-row">
+        {FOTOS[theme].map(([id, t], i) => (
+          <motion.figure key={`${theme}-${id}`} className="amb-foto" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.8, ease: EASE, delay: i * 0.08 }}>
+            <img src={`./festas/${id}.webp`} alt={t} loading="lazy" />
+            <figcaption>{t}</figcaption>
+          </motion.figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Painel de detalhes da festa ---------- */
 function Sheet({ id, onClose, onReserve, onInvite }) {
   const e = id && EVENTS[id];
@@ -588,6 +611,7 @@ function Convite() {
     <>
       {intro && <Intro onDone={endIntro} theme={theme} />}
       <div className={`mood mood-${mood} theme-${theme}`} aria-hidden="true"><i className="m-natal" /><i className="m-ano-novo" /></div>
+      <Neve />
       <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true" />
       <header className={`top${solid ? ' solid' : ''}`}>
         <button type="button" className="brand" onClick={() => go('inicio')}><span className="logo-wrap"><img src="./kit/selo-cor.svg" alt="" className="top-logo" />{theme === 'natal' && <Gorro className="gorro-top" />}</span><span>ABT Restaurante</span></button>
@@ -596,6 +620,7 @@ function Convite() {
       <main>
         <Hero guest={guest} play={play} theme={theme} setTheme={setTheme} />
         <Festas onOpen={setSheet} setMood={setMood} />
+        <Ambiente theme={theme} />
         <Comidas theme={theme} setTheme={setTheme} />
         <section id="casa" className="sec">
           <SecHead eyebrow="O seu lugar" title="Onde vai celebrar" />
@@ -606,7 +631,11 @@ function Convite() {
         <Reservar night={night} setNight={setNight} guest={guest} />
       </main>
       <footer className={`foot foot-${theme}`}>
-        {theme === 'natal' && <div className="foot-deco" aria-hidden="true"><Presentes /><Arvore /><Presentes className="flip-x" /></div>}
+        <figure className={`foot-foto foot-foto-${theme}`}>
+          {theme === 'natal'
+            ? <img src="./festas/natal-arvore.webp" alt="Árvore de Natal iluminada" width="1000" height="1000" loading="lazy" />
+            : <img src="./festas/ano-estrelinhas-m.webp" alt="Estrelinhas acesas na Passagem de Ano" width="1200" height="1800" loading="lazy" />}
+        </figure>
         <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" className="foot-logo" />
         <p className="foot-name">Até já, à mesa.</p>
         <p className="foot-contact">{LOCAL.zona} · {LOCAL.ref}<br /><a href={`https://wa.me/${WA_RESTAURANTE}`} target="_blank" rel="noopener">WhatsApp {WA_LEGIVEL}</a></p>
