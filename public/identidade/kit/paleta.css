@@ -1,0 +1,41 @@
+/* ABT Restaurante: paleta oficial (manual da marca v1.0, dezembro de 2026) */
+:root {
+  /* Cores principais */
+  --abt-laranja: #F7801E;
+  --abt-preto: #171717;
+  --abt-creme: #FFF3DC;
+  --abt-branco: #FFFFFF;
+  /* Escala do laranja */
+  --abt-laranja-50: #FEF5ED;
+  --abt-laranja-100: #FEE8D7;
+  --abt-laranja-200: #FCD1AE;
+  --abt-laranja-300: #FAB57D;
+  --abt-laranja-400: #F9994B;
+  --abt-laranja-500: #F7801E;
+  --abt-laranja-600: #CF6C19;
+  --abt-laranja-700: #A35414;
+  --abt-laranja-800: #773D0E;
+  --abt-laranja-900: #4F290A;
+  /* Neutros */
+  --abt-grafite: #4A4540;
+  --abt-pedra: #5B534C;
+  --abt-areia: #D8CFC0;
+  --abt-linho: #F0E6D2;
+  /* Estados (site e app de gestão) */
+  --abt-sucesso: #1F7A4D;
+  --abt-aviso: #A86A00;
+  --abt-erro: #B42318;
+  --abt-info: #2456A6;
+  /* Festas: Véspera de Natal */
+  --abt-natal-vermelho: #8E1119;
+  --abt-natal-vinho: #4A060C;
+  --abt-natal-ouro: #E2B866;
+  --abt-natal-ouro-claro: #F7DFA0;
+  --abt-natal-pinho: #183A28;
+  /* Festas: Passagem de Ano */
+  --abt-ano-azul: #16224A;
+  --abt-ano-noite: #060A1A;
+  --abt-ano-champanhe: #F3D58E;
+  --abt-ano-prata: #C9D1E3;
+  --abt-letra: 'Montserrat', Arial, sans-serif;
+}

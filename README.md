@@ -27,3 +27,8 @@ As fotos de `public/festas/` vieram da internet: confirmar os direitos de uso (o
 - Links do convite: `?para=Nome&noite=natal` ou `?noite=ano-novo`.
 - `public/index.php`: no servidor serve o convite com o título e a imagem de pré-visualização certos para cada link (o WhatsApp não corre JavaScript). Precisa de `DirectoryIndex index.php convite.html` no `.htaccess` do subdomínio.
 - `tools/og-img.mjs`: gera `public/kit/og-natal.jpg` e `og-ano-novo.jpg` (1200×630) a partir do envelope do convite. Correr com `node tools/og-img.mjs`.
+
+## Manual da marca (identidade-visual-abt-restaurant.africabuildstech.ao)
+- `identidade.html` + `src/identidade.jsx` / `identidade.css`: logótipo e como nasceu, paleta completa (`src/identidade-paleta.js`), letra, regras de uso, logótipo animado, aplicações e as peças digitais.
+- `node tools/motion-logo.mjs`: logótipo animado em MP4 (9:16, 4:5, 1:1, 16:9) em `public/identidade/motion/`. `--prever <i> <ficheiro.jpg>` faz uma folha de contacto sem codificar.
+- `node tools/identidade-kit.mjs`: logótipos em SVG/PNG, ícones, `paleta.css`, `paleta.json` e o zip completo em `public/identidade/`.

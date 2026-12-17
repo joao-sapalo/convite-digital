@@ -1,0 +1,524 @@
+[
+  {
+    "grupo": "Cores principais",
+    "cores": [
+      {
+        "nome": "Laranja ABT",
+        "hex": "#F7801E",
+        "rgb": [
+          247,
+          128,
+          30
+        ],
+        "cmyk_aproximado": [
+          0,
+          48,
+          88,
+          3
+        ],
+        "uso": "O selo, botões e destaques. Nunca em texto pequeno."
+      },
+      {
+        "nome": "Preto carvão",
+        "hex": "#171717",
+        "rgb": [
+          23,
+          23,
+          23
+        ],
+        "cmyk_aproximado": [
+          0,
+          0,
+          0,
+          91
+        ],
+        "uso": "Textos, fundos escuros e a letra sobre o laranja."
+      },
+      {
+        "nome": "Creme",
+        "hex": "#FFF3DC",
+        "rgb": [
+          255,
+          243,
+          220
+        ],
+        "cmyk_aproximado": [
+          0,
+          5,
+          14,
+          0
+        ],
+        "uso": "O fundo claro da casa: site, ementas, papelaria."
+      },
+      {
+        "nome": "Branco",
+        "hex": "#FFFFFF",
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "cmyk_aproximado": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "uso": "Os anéis, as letras e os talheres do selo; cartões."
+      }
+    ]
+  },
+  {
+    "grupo": "Escala do laranja",
+    "cores": [
+      {
+        "nome": "Laranja 50",
+        "hex": "#FEF5ED",
+        "rgb": [
+          254,
+          245,
+          237
+        ],
+        "cmyk_aproximado": [
+          0,
+          4,
+          7,
+          0
+        ],
+        "uso": "Fundos suaves, etiquetas"
+      },
+      {
+        "nome": "Laranja 100",
+        "hex": "#FEE8D7",
+        "rgb": [
+          254,
+          232,
+          215
+        ],
+        "cmyk_aproximado": [
+          0,
+          9,
+          15,
+          0
+        ],
+        "uso": "Fundos suaves, etiquetas"
+      },
+      {
+        "nome": "Laranja 200",
+        "hex": "#FCD1AE",
+        "rgb": [
+          252,
+          209,
+          174
+        ],
+        "cmyk_aproximado": [
+          0,
+          17,
+          31,
+          1
+        ]
+      },
+      {
+        "nome": "Laranja 300",
+        "hex": "#FAB57D",
+        "rgb": [
+          250,
+          181,
+          125
+        ],
+        "cmyk_aproximado": [
+          0,
+          28,
+          50,
+          2
+        ]
+      },
+      {
+        "nome": "Laranja 400",
+        "hex": "#F9994B",
+        "rgb": [
+          249,
+          153,
+          75
+        ],
+        "cmyk_aproximado": [
+          0,
+          39,
+          70,
+          2
+        ]
+      },
+      {
+        "nome": "Laranja 500",
+        "hex": "#F7801E",
+        "rgb": [
+          247,
+          128,
+          30
+        ],
+        "cmyk_aproximado": [
+          0,
+          48,
+          88,
+          3
+        ],
+        "uso": "O laranja do logótipo"
+      },
+      {
+        "nome": "Laranja 600",
+        "hex": "#CF6C19",
+        "rgb": [
+          207,
+          108,
+          25
+        ],
+        "cmyk_aproximado": [
+          0,
+          48,
+          88,
+          19
+        ]
+      },
+      {
+        "nome": "Laranja 700",
+        "hex": "#A35414",
+        "rgb": [
+          163,
+          84,
+          20
+        ],
+        "cmyk_aproximado": [
+          0,
+          48,
+          88,
+          36
+        ],
+        "uso": "Texto e ícones a laranja sobre creme"
+      },
+      {
+        "nome": "Laranja 800",
+        "hex": "#773D0E",
+        "rgb": [
+          119,
+          61,
+          14
+        ],
+        "cmyk_aproximado": [
+          0,
+          49,
+          88,
+          53
+        ],
+        "uso": "Texto e ícones a laranja sobre creme"
+      },
+      {
+        "nome": "Laranja 900",
+        "hex": "#4F290A",
+        "rgb": [
+          79,
+          41,
+          10
+        ],
+        "cmyk_aproximado": [
+          0,
+          48,
+          87,
+          69
+        ],
+        "uso": "Texto e ícones a laranja sobre creme"
+      }
+    ]
+  },
+  {
+    "grupo": "Neutros",
+    "cores": [
+      {
+        "nome": "Grafite",
+        "hex": "#4A4540",
+        "rgb": [
+          74,
+          69,
+          64
+        ],
+        "cmyk_aproximado": [
+          0,
+          7,
+          14,
+          71
+        ],
+        "uso": "Contornos e botões secundários sobre preto."
+      },
+      {
+        "nome": "Pedra",
+        "hex": "#5B534C",
+        "rgb": [
+          91,
+          83,
+          76
+        ],
+        "cmyk_aproximado": [
+          0,
+          9,
+          16,
+          64
+        ],
+        "uso": "Legendas e texto secundário sobre creme."
+      },
+      {
+        "nome": "Areia",
+        "hex": "#D8CFC0",
+        "rgb": [
+          216,
+          207,
+          192
+        ],
+        "cmyk_aproximado": [
+          0,
+          4,
+          11,
+          15
+        ],
+        "uso": "Texto secundário sobre preto."
+      },
+      {
+        "nome": "Linho",
+        "hex": "#F0E6D2",
+        "rgb": [
+          240,
+          230,
+          210
+        ],
+        "cmyk_aproximado": [
+          0,
+          4,
+          13,
+          6
+        ],
+        "uso": "Linhas finas e separadores sobre branco."
+      }
+    ]
+  },
+  {
+    "grupo": "Estados (site e app de gestão)",
+    "cores": [
+      {
+        "nome": "Verde mesa",
+        "hex": "#1F7A4D",
+        "rgb": [
+          31,
+          122,
+          77
+        ],
+        "cmyk_aproximado": [
+          75,
+          0,
+          37,
+          52
+        ],
+        "uso": "Confirmado, pago, pronto."
+      },
+      {
+        "nome": "Âmbar",
+        "hex": "#A86A00",
+        "rgb": [
+          168,
+          106,
+          0
+        ],
+        "cmyk_aproximado": [
+          0,
+          37,
+          100,
+          34
+        ],
+        "uso": "Atenção: stock baixo, conta aberta."
+      },
+      {
+        "nome": "Vermelho alerta",
+        "hex": "#B42318",
+        "rgb": [
+          180,
+          35,
+          24
+        ],
+        "cmyk_aproximado": [
+          0,
+          81,
+          87,
+          29
+        ],
+        "uso": "Erro, esgotado, cancelado."
+      },
+      {
+        "nome": "Azul informação",
+        "hex": "#2456A6",
+        "rgb": [
+          36,
+          86,
+          166
+        ],
+        "cmyk_aproximado": [
+          78,
+          48,
+          0,
+          35
+        ],
+        "uso": "Informação neutra, ajuda."
+      }
+    ]
+  },
+  {
+    "grupo": "Festas: Véspera de Natal",
+    "cores": [
+      {
+        "nome": "Vermelho festa",
+        "hex": "#8E1119",
+        "rgb": [
+          142,
+          17,
+          25
+        ],
+        "cmyk_aproximado": [
+          0,
+          88,
+          82,
+          44
+        ],
+        "uso": "Fundo do convite de Natal."
+      },
+      {
+        "nome": "Vinho",
+        "hex": "#4A060C",
+        "rgb": [
+          74,
+          6,
+          12
+        ],
+        "cmyk_aproximado": [
+          0,
+          92,
+          84,
+          71
+        ],
+        "uso": "Sombras e fundos profundos."
+      },
+      {
+        "nome": "Ouro",
+        "hex": "#E2B866",
+        "rgb": [
+          226,
+          184,
+          102
+        ],
+        "cmyk_aproximado": [
+          0,
+          19,
+          55,
+          11
+        ],
+        "uso": "Molduras, títulos e o lacre."
+      },
+      {
+        "nome": "Ouro claro",
+        "hex": "#F7DFA0",
+        "rgb": [
+          247,
+          223,
+          160
+        ],
+        "cmyk_aproximado": [
+          0,
+          10,
+          35,
+          3
+        ],
+        "uso": "Brilhos e texto sobre vermelho."
+      },
+      {
+        "nome": "Pinho",
+        "hex": "#183A28",
+        "rgb": [
+          24,
+          58,
+          40
+        ],
+        "cmyk_aproximado": [
+          59,
+          0,
+          31,
+          77
+        ],
+        "uso": "O envelope e os ramos."
+      }
+    ]
+  },
+  {
+    "grupo": "Festas: Passagem de Ano",
+    "cores": [
+      {
+        "nome": "Azul-noite",
+        "hex": "#16224A",
+        "rgb": [
+          22,
+          34,
+          74
+        ],
+        "cmyk_aproximado": [
+          70,
+          54,
+          0,
+          71
+        ],
+        "uso": "Fundo do convite de Ano Novo."
+      },
+      {
+        "nome": "Noite funda",
+        "hex": "#060A1A",
+        "rgb": [
+          6,
+          10,
+          26
+        ],
+        "cmyk_aproximado": [
+          77,
+          62,
+          0,
+          90
+        ],
+        "uso": "Sombras e céu."
+      },
+      {
+        "nome": "Champanhe",
+        "hex": "#F3D58E",
+        "rgb": [
+          243,
+          213,
+          142
+        ],
+        "cmyk_aproximado": [
+          0,
+          12,
+          42,
+          5
+        ],
+        "uso": "A aba do envelope, as taças."
+      },
+      {
+        "nome": "Prata",
+        "hex": "#C9D1E3",
+        "rgb": [
+          201,
+          209,
+          227
+        ],
+        "cmyk_aproximado": [
+          11,
+          8,
+          0,
+          11
+        ],
+        "uso": "Molduras e confetes."
+      }
+    ]
+  }
+]
