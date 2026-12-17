@@ -65,7 +65,7 @@ export function Entrada({ ready = true }) {
     return () => { alive = false; v.removeEventListener('loadeddata', start); if (url) URL.revokeObjectURL(url); };
   }, []);
 
-  // a rua e o letreiro só tocam sozinhos depois da abertura das festas
+  // a rua e o letreiro só tocam sozinhos depois da abertura
   useEffect(() => {
     if (!loaded || !ready) return;
     if (reduce) { intro.set(INTRO); return; }

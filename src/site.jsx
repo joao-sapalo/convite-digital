@@ -4,9 +4,6 @@ import {
   motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, animate, useReducedMotion,
 } from 'framer-motion';
 import { Entrada, HeaderSelo } from './Entrada.jsx';
-import { FestaFaixa, Festas, Brilhos, foto } from './Festas.jsx';
-import Neve from './Neve.jsx';
-import FestaFX, { LuzesReais } from './FestaFX.jsx';
 import { DISHES, CATS } from './menu-data.js';
 import './site.css';
 
@@ -132,7 +129,7 @@ function Reveal({ children, className, as = 'div', ...rest }) {
   return <C className={className} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={{ show: { transition: { staggerChildren: 0.1 } } }} {...rest}>{children}</C>;
 }
 
-const ROUTE = [['inicio', 'Chegada'], ['menu', 'À mesa'], ['casa', 'A casa'], ['eventos', 'Festas'], ['reservas', 'Reservar']];
+const ROUTE = [['inicio', 'Chegada'], ['menu', 'À mesa'], ['casa', 'A casa'], ['reservas', 'Reservar']];
 function Route() {
   const [on, setOn] = useState('inicio');
   useEffect(() => {
@@ -161,19 +158,15 @@ function Site() {
       <header className={`top ${solid ? 'solid' : ''}`}>
         <a href="#inicio" className="logo" aria-label="ABT Restaurante, início"><HeaderSelo /><span className="wm"><b>ABT</b><small>Restaurante</small></span></a>
         <nav aria-label="Secções">
-          <a href="#menu">Menu</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a><a href="#reservas" className="pill">Reservar</a>
+          <a href="#menu">Menu</a><a href="#casa">A casa</a><a href="#reservas" className="pill">Reservar</a>
         </nav>
       </header>
-      <LuzesReais fixed under="header.top" />
-      <FestaFX />
-      <Neve />
       <Route />
       <main>
         <Entrada />
-        <FestaFaixa />
         <Menu onOpen={setOpen} />
 
-        <Reveal as="section" id="casa" className="casa festivo" style={{ '--fundo': `url(${new URL(foto('natal-bolas'), location.href).href})` }}>
+        <Reveal as="section" id="casa" className="casa">
           <motion.div variants={up} className="casa-img"><img src={img('peixe-grelhado')} alt="Peixe grelhado com acompanhamentos" /></motion.div>
           <div className="casa-copy">
             <motion.p variants={up} className="eyebrow">A casa</motion.p>
@@ -182,10 +175,7 @@ function Site() {
           </div>
         </Reveal>
 
-        <Festas />
-
-        <Reveal as="section" id="reservas" className="reservas festivo" style={{ '--fundo': `url(${new URL(foto('ano-brinde'), location.href).href})` }}>
-          <Brilhos few />
+        <Reveal as="section" id="reservas" className="reservas">
           <motion.h2 variants={up}>Reserve a sua mesa</motion.h2>
           <motion.dl variants={up}>
             <div><dt>Telefone e WhatsApp</dt><dd><a href={`https://wa.me/${WA}`} target="_blank" rel="noopener">{WA_TXT}</a></dd></div>
