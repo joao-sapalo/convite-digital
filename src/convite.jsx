@@ -1,15 +1,14 @@
 // Convite digital do ABT Restaurante (Véspera de Natal e Passagem de Ano).
 // É uma peça à parte do site: o convidado recebe um envelope com o selo da casa, abre-o com um toque e folheia um
 // pequeno livro de papel creme, uma folha de cada vez (deslizar, setas ou botão «Continuar»):
-//   1 Capa (a noite, a data e a contagem)  2 Quem somos  3 O espaço (fotos e vídeo em pilha)  4 A cozinha (pratos)
-//   5 A noite (ementa de tradição e detalhes)  6 Onde estamos (morada e horário)  7 Confirmar (reserva e passar o convite).
+//   1 Capa  2 Quem somos  3 O espaço  4 A noite  5 Os pratos  6 Para acompanhar  7 Sobremesas  8 A ementa
+//   9 Onde estamos  10 Confirmar (reserva, calendário e passar o convite). Fotos dos pratos: pasta cardapio-convite.
 // Por trás do livro: céu de festa, bolas vermelhas e fogos; por cima: neve.
 // Textos públicos a rever por um falante angolano. Hora, horário, ementa e preço: a confirmar pelo restaurante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { COMIDAS } from './festas-data.jsx';
-import { DISHES } from './menu-data.js';
+import { PRATOS, GRUPOS, foto } from './cardapio-convite.js';
 import Neve from './Neve.jsx';
 import { Ramo, Anel, SeloLacre, Brinde } from './CartaNatal.jsx';
 import Confetes from './Confetes.jsx';
@@ -49,8 +48,9 @@ const ESPACO = [
 ];
 
 const PAGES = [
-  ['capa', 'Convite'], ['casa', 'Quem somos'], ['espaco', 'O espaço'], ['cozinha', 'A cozinha'],
-  ['noite', 'A noite'], ['onde', 'Onde estamos'], ['confirmar', 'Confirmar'],
+  ['capa', 'Convite'], ['casa', 'Quem somos'], ['espaco', 'O espaço'], ['noite', 'A noite'],
+  ['pratos', 'Os pratos'], ['acompanhar', 'Para acompanhar'], ['doces', 'Sobremesas'], ['ementa', 'A ementa'],
+  ['onde', 'Onde estamos'], ['confirmar', 'Confirmar'],
 ];
 
 /* ---------- Utilitários ---------- */
@@ -138,7 +138,7 @@ function Contagem({ at }) {
   );
 }
 
-const Kicker = ({ n, children }) => <p className="kicker"><span>{pad(n)}</span>{children}</p>;
+const Kicker = ({ id, children }) => <p className="kicker"><span>{pad(PAGES.findIndex((p) => p[0] === id) + 1)}</span>{children}</p>;
 
 /* ---------- 1. Capa ---------- */
 const SAUDACAO = { natal: ['Feliz', 'Natal'], 'ano-novo': ['Feliz Ano Novo', '2027'] };
@@ -170,7 +170,7 @@ function Casa() {
   return (
     <div className="pg">
       <figure className="foto-larga"><img src="./casa/casa-1.webp" alt="A fachada do ABT Restaurante, com o selo laranja à entrada" style={{ objectPosition: '42% 50%' }} /></figure>
-      <Kicker n={2}>Quem somos</Kicker>
+      <Kicker id="casa">Quem somos</Kicker>
       <h2>Uma casa de cozinha angolana no Bairro Azul.</h2>
       <p className="lead">Pratos da terra com tempo de panela, grelhados no ponto e uma mesa onde todos cabem. O funge chega quente, o jindungo fica ao lado: cada um põe a gosto.</p>
       <ul className="pilares">
@@ -195,7 +195,7 @@ function Espaco({ swiped }) {
   const tilt = [0, -4, 3, -2];
   return (
     <div className="pg pg-centro">
-      <Kicker n={3}>O espaço</Kicker>
+      <Kicker id="espaco">O espaço</Kicker>
       <h2>Entre e sente-se.</h2>
       <div className="deck" onClick={next} role="button" tabIndex={0} aria-label="Ver a foto seguinte"
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } }}>
@@ -226,83 +226,126 @@ function Espaco({ swiped }) {
   );
 }
 
-/* ---------- 4. A cozinha: pratos da casa ---------- */
-function Cozinha({ swiped }) {
-  const [sel, setSel] = useState(null);
-  const d = DISHES.find((x) => x.id === sel);
-  return (
-    <div className="pg">
-      <Kicker n={4}>A cozinha</Kicker>
-      <h2>Os pratos da casa.</h2>
-      <p className="lead">Toque num prato para o conhecer.</p>
-      <div className="pratos">
-        {DISHES.map((x, i) => (
-          <motion.button key={x.id} type="button" className="prato" onClick={() => !swiped() && setSel(x.id)}
-            initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.06, type: 'spring', stiffness: 260, damping: 20 }}>
-            <span className="prato-img"><img src={`./menu/${x.id}-p.webp`} alt="" loading="lazy" /></span>
-            <span className="prato-nome">{x.name}</span>
-          </motion.button>
-        ))}
-      </div>
-      <AnimatePresence>
-        {d && (
-          <motion.div className="prato-det" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSel(null)}>
-            <motion.div className="prato-card" initial={{ y: 60, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 60 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} onClick={(e) => e.stopPropagation()}>
-              <img src={`./menu/${d.id}.webp`} alt={d.name} />
-              <div>
-                <p className="kicker"><span>{d.cat}</span></p>
-                <h3>{d.name}</h3>
-                <p>{d.desc}</p>
-                <ul className="tags">{d.tags.map((t) => <li key={t}>{t}</li>)}</ul>
-                <button type="button" className="btn btn-ink" onClick={() => setSel(null)}>Voltar aos pratos</button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/* ---------- 5. A noite ---------- */
+/* ---------- 4. A noite ---------- */
+const FOTO_NOITE = { natal: 'bacalhau', 'ano-novo': 'lombo' };
 function Noite({ night, setNight }) {
   const e = EVENTS[night];
-  const pratos = COMIDAS[night];
-  const capa = pratos.find((p) => p.feature) || pratos[0];
   return (
     <div className="pg">
-      <Kicker n={5}>A noite</Kicker>
+      <Kicker id="noite">A noite</Kicker>
       <Noites id="noite" night={night} setNight={setNight} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={night} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.35 }}>
-          <figure className="foto-larga baixa"><img src={capa.photo.replace('-m.webp', '.webp')} alt={capa.name} /></figure>
+          <figure className="foto-larga baixa"><img src={foto(FOTO_NOITE[night])} alt="" /></figure>
           <h2>{e.title}</h2>
           <p className="lead">{e.lead}</p>
-          <div className="ementa">
-            <p className="ementa-tit">À mesa nesta noite</p>
-            <p className="ementa-nota">Os pratos da tradição que inspiram a noite. A ementa final é indicada pelo restaurante.</p>
-            <ul>
-              {pratos.map((p) => (
-                <li key={p.name}><b>{p.name}{p.house && <em>da casa</em>}</b><span>{p.text}</span></li>
-              ))}
-            </ul>
-          </div>
           <dl className="factos">
             <div><dt>Data</dt><dd>{e.when.split(', ')[1]}</dd></div>
             <div><dt>Hora</dt><dd>A partir das 19h30</dd></div>
             <div><dt>Por pessoa</dt><dd>A indicar</dd></div>
           </dl>
+          <p className="lead mais">Nas próximas folhas: os pratos, o que os acompanha e as sobremesas da noite.</p>
         </motion.div>
       </AnimatePresence>
     </div>
   );
 }
 
-/* ---------- 6. Onde estamos ---------- */
+/* ---------- Detalhe de um prato (folha de papel que sobe) ---------- */
+function PratoDet({ d, onClose }) {
+  return (
+    <AnimatePresence>
+      {d && (
+        <motion.div className="prato-det" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+          <motion.div className="prato-card" initial={{ y: 60, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 60 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} onClick={(e) => e.stopPropagation()}>
+            <img src={foto(d.id)} alt={d.nome} />
+            <div>
+              <p className="kicker"><span>{GRUPOS.find((g) => g.id === d.grupo).titulo}</span></p>
+              <h3>{d.nome}</h3>
+              <p>{d.desc}</p>
+              <button type="button" className="btn btn-ink" onClick={onClose}>Voltar</button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ---------- 5. Os pratos principais: pratos redondos ---------- */
+function Pratos({ swiped }) {
+  const [sel, setSel] = useState(null);
+  const lista = PRATOS.filter((x) => x.grupo === 'pratos');
+  return (
+    <div className="pg">
+      <Kicker id="pratos">Os pratos</Kicker>
+      <h2>À mesa, os pratos da festa.</h2>
+      <p className="lead">Toque num prato para o conhecer.</p>
+      <div className="pratos">
+        {lista.map((x, i) => (
+          <motion.button key={x.id} type="button" className="prato" onClick={() => !swiped() && setSel(x)}
+            initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + i * 0.07, type: 'spring', stiffness: 260, damping: 20 }}>
+            <span className="prato-img"><img src={foto(x.id, true)} alt="" loading="lazy" /></span>
+            <span className="prato-nome">{x.nome}</span>
+          </motion.button>
+        ))}
+      </div>
+      <PratoDet d={sel} onClose={() => setSel(null)} />
+    </div>
+  );
+}
+
+/* ---------- 6 e 7. Para acompanhar e Sobremesas: dois cartões de fotografia ---------- */
+function Par({ id, titulo, lead }) {
+  const lista = PRATOS.filter((x) => x.grupo === id);
+  return (
+    <div className="pg">
+      <Kicker id={id}>{GRUPOS.find((g) => g.id === id).titulo}</Kicker>
+      <h2>{titulo}</h2>
+      <p className="lead">{lead}</p>
+      <div className="par">
+        {lista.map((x, i) => (
+          <motion.figure key={x.id} className="postal" style={{ '--rot': `${i % 2 ? 2.2 : -2.2}deg` }}
+            initial={{ opacity: 0, y: 30, rotate: i % 2 ? 6 : -6 }} animate={{ opacity: 1, y: 0, rotate: i % 2 ? 2.2 : -2.2 }}
+            transition={{ delay: 0.15 + i * 0.15, type: 'spring', stiffness: 200, damping: 20 }}>
+            <img src={foto(x.id)} alt={x.nome} loading="lazy" />
+            <figcaption><b>{x.nome}</b><span>{x.desc}</span></figcaption>
+          </motion.figure>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 8. A ementa completa, em papel ---------- */
+function Ementa({ night }) {
+  return (
+    <div className="pg">
+      <Kicker id="ementa">A ementa</Kicker>
+      <h2>A ementa da {EVENTS[night].short === 'Natal' ? 'consoada' : 'passagem de ano'}.</h2>
+      <div className="ementa">
+        <p className="ementa-tit">ABT Restaurante · {EVENTS[night].title}</p>
+        <p className="ementa-nota">A ementa final e o preço são indicados pelo restaurante.</p>
+        {GRUPOS.map((g) => (
+          <section key={g.id} className="ementa-grupo">
+            <p className="ementa-sub">{g.titulo}</p>
+            <ul>
+              {PRATOS.filter((x) => x.grupo === g.id).map((x) => (
+                <li key={x.id}><img src={foto(x.id, true)} alt="" loading="lazy" /><div><b>{x.nome}</b><span>{x.desc}</span></div></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 9. Onde estamos ---------- */
 function Onde() {
   return (
     <div className="pg">
-      <Kicker n={6}>Onde estamos</Kicker>
+      <Kicker id="onde">Onde estamos</Kicker>
       <h2>No Bairro Azul, em Luanda.</h2>
       <a className="mapa" href={MAPA} target="_blank" rel="noopener" aria-label="Abrir a localização no mapa">
         <svg viewBox="0 0 320 190" aria-hidden="true">
@@ -350,7 +393,7 @@ function addCalendario(e) {
   }
 }
 
-/* ---------- 7. Confirmar ---------- */
+/* ---------- 10. Confirmar ---------- */
 function Confirmar({ guest, night, setNight }) {
   const [people, setPeople] = useState(2);
   const [name, setName] = useState(guest);
@@ -370,7 +413,7 @@ function Confirmar({ guest, night, setNight }) {
   };
   return (
     <div className="pg">
-      <Kicker n={7}>Confirmar</Kicker>
+      <Kicker id="confirmar">Confirmar</Kicker>
       <h2>Guardamos a sua mesa?</h2>
       <form className="rsvp" onSubmit={reservar} autoComplete="on">
         <Noites id="rsvp" night={night} setNight={setNight} />
@@ -459,8 +502,11 @@ function Livro({ guest, night, setNight, fechado }) {
   const page = PAGES[i][0];
   const props = { guest, night, setNight, swiped };
   const body = {
-    capa: <Capa {...props} />, casa: <Casa />, espaco: <Espaco {...props} />, cozinha: <Cozinha {...props} />,
-    noite: <Noite {...props} />, onde: <Onde />, confirmar: <Confirmar {...props} />,
+    capa: <Capa {...props} />, casa: <Casa />, espaco: <Espaco {...props} />, noite: <Noite {...props} />,
+    pratos: <Pratos {...props} />,
+    acompanhar: <Par id="acompanhar" titulo="O que vai ao lado." lead="Para pôr ao centro e servir à vontade." />,
+    doces: <Par id="doces" titulo="E para adoçar a noite." lead="Os doces que fecham a ceia." />,
+    ementa: <Ementa {...props} />, onde: <Onde />, confirmar: <Confirmar {...props} />,
   }[page];
 
   return (
