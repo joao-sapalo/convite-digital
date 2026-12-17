@@ -5,3 +5,4 @@ dist/
 .DS_Store
 tools/guia/guia.html
 tools/pack-festas/render-*.html
+tools/links/links.html
