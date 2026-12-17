@@ -35,14 +35,20 @@ export function LuzesReais({ fixed = false, under, className = '' }) {
     const still = reduced();
     let ctx, w, bulbs = [], anchors = [], raf;
     const sag = () => (w < 820 ? 14 : 18);
+    // fica sempre colado ao fundo do cabeçalho (que pode aparecer depois ou mudar de altura ao descer)
+    let lastTop = -1;
+    const place = () => {
+      if (!fixed || !under) return;
+      const hd = document.querySelector(under);
+      const top = hd ? Math.max(0, Math.round(hd.getBoundingClientRect().bottom) - 6) : 0;
+      if (top !== lastTop) { lastTop = top; cv.style.top = `${top}px`; }
+    };
+    const placer = setInterval(place, 250);
 
     const layout = () => {
       w = fixed ? innerWidth : cv.parentElement.clientWidth;
       ctx = fit(cv, w, H_LUZES);
-      if (fixed && under) {
-        const hd = document.querySelector(under);
-        cv.style.top = `${hd ? hd.getBoundingClientRect().height - 6 : 0}px`;
-      }
+      place();
       const span = w < 820 ? 150 : 210;                // distância entre pontos de fixação do fio
       const n = Math.max(2, Math.round(w / span));
       anchors = Array.from({ length: n + 1 }, (_, i) => (i * w) / n);
@@ -116,7 +122,7 @@ export function LuzesReais({ fixed = false, under, className = '' }) {
     if (still) draw(0); else raf = requestAnimationFrame(loop);
     const vis = () => { cancelAnimationFrame(raf); if (!document.hidden && !still) raf = requestAnimationFrame(loop); };
     document.addEventListener('visibilitychange', vis);
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); ro && ro.disconnect(); document.removeEventListener('visibilitychange', vis); };
+    return () => { clearInterval(placer); cancelAnimationFrame(raf); removeEventListener('resize', onResize); ro && ro.disconnect(); document.removeEventListener('visibilitychange', vis); };
   }, []);
   return <canvas ref={ref} className={`luzes-reais ${fixed ? 'fixas' : ''} ${className}`} aria-hidden="true" />;
 }

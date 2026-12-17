@@ -255,5 +255,5 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.05;color:#fff}
 
 /* luzes de Natal, bolas vermelhas e fogos */
 .luzes-reais{display:block;pointer-events:none}
-.luzes-reais.fixas{position:fixed;left:0;top:0;z-index:19;transition:top .3s}
+.luzes-reais.fixas{position:fixed;left:0;top:0;z-index:19}
 .fx-fogos,.fx-bolas{position:fixed;inset:0;z-index:17;pointer-events:none}
