@@ -3,7 +3,7 @@
 // pequeno livro de papel creme, uma folha de cada vez (deslizar, setas ou botão «Continuar»):
 //   1 Capa (a noite, a data e a contagem)  2 Quem somos  3 O espaço (fotos e vídeo em pilha)  4 A cozinha (pratos)
 //   5 A noite (ementa de tradição e detalhes)  6 Onde estamos (morada e horário)  7 Confirmar (reserva e passar o convite).
-// Por trás do livro: céu de festa, bolas vermelhas e fogos; por cima: luzes de Natal e neve.
+// Por trás do livro: céu de festa, bolas vermelhas e fogos; por cima: neve.
 // Textos públicos a rever por um falante angolano. Hora, horário, ementa e preço: a confirmar pelo restaurante.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -12,7 +12,7 @@ import { COMIDAS } from './festas-data.jsx';
 import { DISHES } from './menu-data.js';
 import Neve from './Neve.jsx';
 import { Ramo, Anel, SeloLacre } from './CartaNatal.jsx';
-import FestaFX, { LuzesReais } from './FestaFX.jsx';
+import FestaFX from './FestaFX.jsx';
 import './convite.css';
 
 const EASE = [0.2, 0.8, 0.2, 1];
@@ -494,7 +494,6 @@ function Convite() {
         {!aberto && <Envelope key="env" guest={guest} onOpen={abrir} />}
       </AnimatePresence>
       <Neve />
-      <LuzesReais fixed />
     </div>
   );
 }
