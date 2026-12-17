@@ -170,7 +170,7 @@ function Site() {
         <FestaFaixa />
         <Menu onOpen={setOpen} />
 
-        <Reveal as="section" id="casa" className="casa festivo" style={{ '--fundo': `url(${foto('natal-bolas')})` }}>
+        <Reveal as="section" id="casa" className="casa festivo" style={{ '--fundo': `url(${new URL(foto('natal-bolas'), location.href).href})` }}>
           <motion.div variants={up} className="casa-img"><img src={img('peixe-grelhado')} alt="Peixe grelhado com acompanhamentos" /></motion.div>
           <div className="casa-copy">
             <motion.p variants={up} className="eyebrow">A casa</motion.p>
@@ -181,7 +181,7 @@ function Site() {
 
         <Festas />
 
-        <Reveal as="section" id="reservas" className="reservas festivo" style={{ '--fundo': `url(${foto('ano-brinde')})` }}>
+        <Reveal as="section" id="reservas" className="reservas festivo" style={{ '--fundo': `url(${new URL(foto('ano-brinde'), location.href).href})` }}>
           <Brilhos few />
           <motion.h2 variants={up}>Reserve a sua mesa</motion.h2>
           <motion.dl variants={up}>
