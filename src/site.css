@@ -252,3 +252,8 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.05;color:#fff}
 .btn.outline{background:transparent;color:#171717;box-shadow:inset 0 0 0 2px #171717}
 .foot a{color:#F7801E;text-decoration:none}
 .res-cta .btn{white-space:nowrap}
+
+/* luzes de Natal, bolas vermelhas e fogos */
+.luzes-reais{display:block;pointer-events:none}
+.luzes-reais.fixas{position:fixed;left:0;top:0;z-index:19;transition:top .3s}
+.fx-fogos,.fx-bolas{position:fixed;inset:0;z-index:17;pointer-events:none}

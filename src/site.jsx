@@ -6,6 +6,7 @@ import {
 import { Entrada, HeaderSelo } from './Entrada.jsx';
 import { FestaFaixa, Festas, Brilhos, foto } from './Festas.jsx';
 import Neve from './Neve.jsx';
+import FestaFX, { LuzesReais } from './FestaFX.jsx';
 import { DISHES, CATS } from './menu-data.js';
 import './site.css';
 
@@ -163,6 +164,8 @@ function Site() {
           <a href="#menu">Menu</a><a href="#casa">A casa</a><a href="#eventos">Eventos</a><a href="#reservas" className="pill">Reservar</a>
         </nav>
       </header>
+      <LuzesReais fixed under="header.top" />
+      <FestaFX />
       <Neve />
       <Route />
       <main>

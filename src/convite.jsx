@@ -8,8 +8,9 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, animate, useReducedMotion } from 'framer-motion';
 import { Selo } from './Logos.jsx';
 import { THEMES, COMIDAS } from './festas-data.jsx';
-import { Gorro, Bolas, Luzes } from './NatalDeco.jsx';
+import { Gorro, Bolas } from './NatalDeco.jsx';
 import Neve from './Neve.jsx';
+import FestaFX, { LuzesReais } from './FestaFX.jsx';
 import './convite.css';
 
 const EASE = [0.2, 0.8, 0.2, 1];
@@ -236,7 +237,6 @@ function Hero({ guest, play, theme, setTheme }) {
       </div>
       {theme === 'natal' && (
         <div className="deco-hero" aria-hidden="true">
-          <Luzes />
           <Bolas className="bolas-hero" items={[[10, 26, '#F7801E'], [24, 50, '#FFD873'], [38, 18, '#FFF3DC'], [52, 40, '#F7801E']]} />
         </div>
       )}
@@ -321,7 +321,7 @@ function EventCard({ id, i, onOpen, setMood }) {
       <button ref={ref} type="button" className={`ev-card mood-${e.mood}`} onClick={() => onOpen(id)} aria-haspopup="dialog" onPointerMove={tilt} onPointerLeave={reset} style={{ '--d': i }}>
         <img src={`./cardapio/${e.img}.webp`} alt="" loading="lazy" />
         <span className="ev-shade" />
-        {id === 'natal' && <Luzes className="ev-luzes" n={12} />}
+        {id === 'natal' && <LuzesReais className="ev-luzes" />}
         <span className="ev-txt">
           <span className="status">Detalhes em breve</span>
           <strong>{e.title}</strong>
@@ -508,7 +508,7 @@ function Convidar({ night, setNight }) {
           <div key={flip} ref={card} className={`invite-card${flip > 1 ? ' flip' : ''}`} onPointerMove={move} onPointerLeave={reset}>
             <img src={`./cardapio/${e.img}-m.webp`} alt="" />
             <span className="ic-selo-wrap"><img className="ic-selo" src="./kit/selo-cor.svg" alt="" />{night === 'natal' && <Gorro className="gorro-card" />}</span>
-            {night === 'natal' && <Luzes className="ic-luzes" n={10} />}
+            {night === 'natal' && <LuzesReais className="ic-luzes" />}
             <div className="ic-txt">
               <p className="ic-to">Para <b key={guest}>{guest.trim() || '…'}</b></p>
               <p className="ic-msg">{msg}</p>
@@ -610,6 +610,8 @@ function Convite() {
     <>
       {intro && <Intro onDone={endIntro} theme={theme} />}
       <div className={`mood mood-${mood} theme-${theme}`} aria-hidden="true"><i className="m-natal" /><i className="m-ano-novo" /></div>
+      <LuzesReais fixed under="header.top" />
+      <FestaFX />
       <Neve />
       <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true" />
       <header className={`top${solid ? ' solid' : ''}`}>
