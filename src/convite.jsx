@@ -11,7 +11,8 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { COMIDAS } from './festas-data.jsx';
 import { DISHES } from './menu-data.js';
 import Neve from './Neve.jsx';
-import { Ramo, Anel, SeloLacre } from './CartaNatal.jsx';
+import { Ramo, Anel, SeloLacre, Brinde } from './CartaNatal.jsx';
+import Confetes from './Confetes.jsx';
 import FestaFX from './FestaFX.jsx';
 import './convite.css';
 
@@ -71,12 +72,17 @@ const guestFromUrl = () => {
 const inviteUrl = (guest) => `${location.origin}${location.pathname}${guest ? `?para=${encodeURIComponent(guest)}` : ''}`;
 const wa = (text, to = WA) => `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
 const fogos = () => dispatchEvent(new Event('festa:fogos'));
-const themeNow = () => (Date.now() < new Date('2026-12-25T06:00:00+01:00').getTime() ? 'natal' : 'ano-novo');
+// A noite vem do link (?noite=natal ou ?noite=ano-novo); sem ela, Natal até à manhã de 25 e depois Ano Novo.
+const themeNow = () => {
+  const q = new URLSearchParams(location.search).get('noite');
+  if (q === 'natal' || q === 'ano-novo') return q;
+  return Date.now() < new Date('2026-12-25T06:00:00+01:00').getTime() ? 'natal' : 'ano-novo';
+};
 
 /* ---------- Envelope ---------- */
 // Envelope verde-pinho com aba vermelha na diagonal e selo de lacre dourado, do mesmo tamanho do livro:
 // ao tocar no selo, as duas partes abrem-se como portas e a capa já está por baixo.
-function Envelope({ guest, onOpen }) {
+function Envelope({ guest, onOpen, night }) {
   const [open, setOpen] = useState(false);
   const abrir = () => {
     if (open) return;
@@ -99,7 +105,7 @@ function Envelope({ guest, onOpen }) {
         </div>
       </div>
       <div className="env-aba" />
-      <div className="env-selo"><SeloLacre /><span className="env-brilho" aria-hidden="true" /></div>
+      <div className="env-selo"><SeloLacre ano={night === 'ano-novo'} /><span className="env-brilho" aria-hidden="true" /></div>
       <p className="env-dica"><span className="tap" aria-hidden="true" />Toque no selo para abrir</p>
     </motion.div>
   );
@@ -135,7 +141,7 @@ function Contagem({ at }) {
 const Kicker = ({ n, children }) => <p className="kicker"><span>{pad(n)}</span>{children}</p>;
 
 /* ---------- 1. Capa ---------- */
-const SAUDACAO = { natal: ['Feliz', 'Natal'], 'ano-novo': ['Feliz', 'Ano Novo'] };
+const SAUDACAO = { natal: ['Feliz', 'Natal'], 'ano-novo': ['Feliz Ano Novo', '2027'] };
 function Capa({ guest, night, setNight }) {
   const e = EVENTS[night];
   const [s1, s2] = SAUDACAO[night];
@@ -143,7 +149,7 @@ function Capa({ guest, night, setNight }) {
     <div className="pg capa">
       <p className="capa-de"><img src="./kit/selo-cor.svg" alt="" />O ABT Restaurante convida</p>
       <div className="capa-anel">
-        <Anel />
+        <Anel relogio={night === 'ano-novo'} />
         <AnimatePresence mode="wait" initial={false}>
           <motion.h1 key={night} className="ouro-txt" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.45 }}>
             <small>{s1}</small>{s2}
@@ -441,7 +447,7 @@ function Livro({ guest, night, setNight, fechado }) {
               {PAGES.map(([id], n) => <i key={id} className={n <= i ? 'on' : ''} />)}
             </div>
             <span className="po-ouro" aria-hidden="true" />
-            <Ramo corner="tr" seed={7 + i} />
+            {night === 'natal' ? <Ramo corner="tr" seed={7 + i} /> : <Brinde />}
             <div className="folha-in" ref={scroller}>{body}</div>
             <span className="sombra" aria-hidden="true" />
           </motion.article>
@@ -488,12 +494,12 @@ function Convite() {
           <motion.img key={night} src={`./festas/${EVENTS[night].ceu}.webp`} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }} />
         </AnimatePresence>
       </div>
-      <FestaFX />
+      <FestaFX key={night} bolas={night === 'natal'} />
       <Livro guest={guest} night={night} setNight={setNight} fechado={!aberto} />
       <AnimatePresence>
-        {!aberto && <Envelope key="env" guest={guest} onOpen={abrir} />}
+        {!aberto && <Envelope key="env" guest={guest} onOpen={abrir} night={night} />}
       </AnimatePresence>
-      <Neve />
+      {night === 'natal' ? <Neve key="neve" /> : <Confetes key="confetes" />}
     </div>
   );
 }

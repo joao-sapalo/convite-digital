@@ -83,7 +83,7 @@ export function Ramo({ corner = 'tr', className = '', seed = 7 }) {
 }
 
 /** Anel de brilhos dourados (como uma coroa de luz), com um arco mais forte e estrelas. */
-export function Anel({ className = '' }) {
+export function Anel({ className = '', relogio = false }) {
   const pts = useMemo(() => {
     const r = rng(11);
     const out = [];
@@ -101,6 +101,17 @@ export function Anel({ className = '' }) {
       <g className="anel-roda">
         {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={p.s} fill="#F7DFA0" opacity={p.o} />)}
       </g>
+      {relogio && (
+        <g className="relogio">
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i / 12) * Math.PI * 2 - Math.PI / 2, big = i % 3 === 0;
+            return <line key={i} x1={100 + Math.cos(a) * (big ? 74 : 78)} y1={100 + Math.sin(a) * (big ? 74 : 78)} x2={100 + Math.cos(a) * 84} y2={100 + Math.sin(a) * 84} stroke="#E8ECF5" strokeWidth={big ? 2.4 : 1.2} strokeLinecap="round" opacity={big ? 0.9 : 0.55} />;
+          })}
+          <line x1="100" y1="100" x2="100" y2="34" stroke="#F7DFA0" strokeWidth="2" strokeLinecap="round" opacity=".35" />
+          <line className="ponteiro" x1="100" y1="100" x2="100" y2="24" stroke="#E8ECF5" strokeWidth="1" strokeLinecap="round" opacity=".5" />
+          <circle cx="100" cy="100" r="2.5" fill="#F7DFA0" opacity=".5" />
+        </g>
+      )}
       {[[28, 58], [176, 46], [160, 168]].map(([x, y], i) => (
         <path key={i} d={`M${x} ${y - 7} L${x + 1.6} ${y - 1.6} L${x + 7} ${y} L${x + 1.6} ${y + 1.6} L${x} ${y + 7} L${x - 1.6} ${y + 1.6} L${x - 7} ${y} L${x - 1.6} ${y - 1.6}z`} fill="#FFF0C2" className="cintila" style={{ animationDelay: `${i * 0.7}s` }} />
       ))}
@@ -109,7 +120,7 @@ export function Anel({ className = '' }) {
 }
 
 /** Selo de lacre dourado com o selo da casa em relevo, sobre um raminho de pinheiro, azevinho e bagas. */
-export function SeloLacre() {
+export function SeloLacre({ ano = false }) {
   const id = 'lacre';
   const borda = useMemo(() => {
     const r = rng(5);
@@ -130,8 +141,20 @@ export function SeloLacre() {
             <stop offset="0" stopColor="#FFF1C4" /><stop offset=".3" stopColor="#E9C06A" /><stop offset=".75" stopColor="#B4842F" /><stop offset="1" stopColor="#6F4A12" />
           </radialGradient>
         </defs>
+        {/* Ano Novo: fitas e estrelas por trás do selo */}
+        {ano && (
+          <g transform="translate(60 60)">
+            {[[-160, '#E2B866'], [-120, '#C9D1E3'], [-25, '#E2B866'], [20, '#C9D1E3'], [150, '#E2B866']].map(([a, c], i) => (
+              <path key={i} transform={`rotate(${a})`} d="M30 0 C44 -10 56 10 70 0 C80 -7 86 4 94 -2" fill="none" stroke={c} strokeWidth="2.4" strokeLinecap="round" />
+            ))}
+            {[[56, -46, 9], [-64, -14, 7], [40, 54, 8], [-44, 50, 6], [70, 14, 5]].map(([x, y, k], i) => (
+              <path key={i} d={`M${x} ${y - k} L${x + k * 0.24} ${y - k * 0.24} L${x + k} ${y} L${x + k * 0.24} ${y + k * 0.24} L${x} ${y + k} L${x - k * 0.24} ${y + k * 0.24} L${x - k} ${y} L${x - k * 0.24} ${y - k * 0.24}z`} fill={i % 2 ? '#E8ECF5' : '#FFF0C2'} className="cintila" style={{ animationDelay: `${i * 0.5}s` }} />
+            ))}
+            {[[-50, -40], [50, -30], [-30, 58], [62, 40], [-66, 24]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.2" fill={i % 2 ? '#C9D1E3' : '#E2B866'} />)}
+          </g>
+        )}
         {/* raminho por trás do selo */}
-        <g transform="translate(60 60)">
+        {!ano && <g transform="translate(60 60)">
           {[[-165, 82], [-135, 70], [-100, 56], [-35, 74], [-5, 84], [30, 66], [120, 60], [158, 78]].map(([a, len], i) => (
             <g key={i} transform={`rotate(${a})`}>
               <line x1="0" y1="0" x2={len} y2="0" stroke="#2B1A0E" strokeWidth="1.8" />
@@ -154,7 +177,7 @@ export function SeloLacre() {
           {[[58, -50], [-62, 8], [30, 62]].map(([x, y], i) => (
             <path key={i} d={`M${x} ${y - 8} L${x + 1.8} ${y - 1.8} L${x + 8} ${y} L${x + 1.8} ${y + 1.8} L${x} ${y + 8} L${x - 1.8} ${y + 1.8} L${x - 8} ${y} L${x - 1.8} ${y - 1.8}z`} fill="#FFF0C2" className="cintila" style={{ animationDelay: `${i * 0.8}s` }} />
           ))}
-        </g>
+        </g>}
         <polygon points={borda} fill="url(#lacre-cera)" />
         <circle cx="60" cy="60" r="31" fill="none" stroke="#8A621F" strokeWidth="1.2" opacity=".7" />
         <circle cx="60" cy="60" r="29" fill="none" stroke="#FFF0C2" strokeWidth=".8" opacity=".6" />
@@ -162,5 +185,39 @@ export function SeloLacre() {
         <ellipse cx="46" cy="40" rx="12" ry="6" fill="#fff" opacity=".28" transform="rotate(-30 46 40)" />
       </svg>
     </span>
+  );
+}
+
+/** Canto do Ano Novo: duas taças de champanhe a brindar, bolhas, serpentinas e estrelas. */
+export function Brinde({ className = '' }) {
+  const bolhas = useMemo(() => {
+    const r = rng(23);
+    return Array.from({ length: 16 }, () => ({ x: 118 + r() * 46, y: 20 + r() * 70, s: 0.8 + r() * 1.8, d: r() * 3 }));
+  }, []);
+  const taca = (rot, tx) => (
+    <g transform={`translate(${tx} 10) rotate(${rot} 20 120)`}>
+      <path d="M6 0 L34 0 L31 62 C30 74 24 80 20 80 C16 80 10 74 9 62z" fill="url(#brinde-vidro)" stroke="rgba(255,255,255,.55)" strokeWidth="1" />
+      <path d="M8.6 18 L31.4 18 L30.2 62 C29.4 71 24 76 20 76 C16 76 10.6 71 9.8 62z" fill="url(#brinde-champ)" />
+      <path d="M12 6 L13 60" stroke="#fff" strokeWidth="1.6" opacity=".5" strokeLinecap="round" />
+      <line x1="20" y1="80" x2="20" y2="116" stroke="rgba(255,255,255,.7)" strokeWidth="2" />
+      <ellipse cx="20" cy="118" rx="13" ry="3.4" fill="rgba(255,255,255,.55)" />
+    </g>
+  );
+  return (
+    <svg className={`ramo brinde ${className}`} viewBox="0 0 200 160" aria-hidden="true">
+      <defs>
+        <linearGradient id="brinde-vidro" x1="0" x2="1"><stop offset="0" stopColor="rgba(255,255,255,.35)" /><stop offset=".5" stopColor="rgba(255,255,255,.08)" /><stop offset="1" stopColor="rgba(255,255,255,.3)" /></linearGradient>
+        <linearGradient id="brinde-champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF1C4" /><stop offset=".4" stopColor="#E9C06A" /><stop offset="1" stopColor="#B4842F" /></linearGradient>
+      </defs>
+      {/* serpentinas */}
+      <path d="M200 6 C170 20 186 40 156 46 C130 52 140 70 116 76" fill="none" stroke="#E2B866" strokeWidth="2" strokeLinecap="round" />
+      <path d="M204 40 C182 50 192 66 170 76 C150 86 160 100 140 112" fill="none" stroke="#C9D1E3" strokeWidth="1.6" strokeLinecap="round" />
+      {taca(-14, 104)}
+      {taca(16, 140)}
+      {bolhas.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.s} fill="#FFF8E0" opacity=".8" className="bolha" style={{ animationDelay: `${b.d}s` }} />)}
+      {[[96, 22, 7], [184, 96, 6], [112, 120, 5]].map(([x, y, k], i) => (
+        <path key={i} d={`M${x} ${y - k} L${x + k * 0.24} ${y - k * 0.24} L${x + k} ${y} L${x + k * 0.24} ${y + k * 0.24} L${x} ${y + k} L${x - k * 0.24} ${y + k * 0.24} L${x - k} ${y} L${x - k * 0.24} ${y - k * 0.24}z`} fill="#FFF0C2" className="cintila" style={{ animationDelay: `${i * 0.6}s` }} />
+      ))}
+    </svg>
   );
 }
