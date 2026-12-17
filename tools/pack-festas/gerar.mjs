@@ -29,10 +29,17 @@ mkdirSync(OUT, { recursive: true });
 const correr = (bin, a) => new Promise((ok) => execFile(bin, a, () => ok()));
 const espera = async (f, desde) => { for (let t = 0; t < 90; t++) { if (existsSync(f) && statSync(f).mtimeMs > desde && statSync(f).size > 1000) return; await new Promise((r) => setTimeout(r, 500)); } throw new Error(`Sem imagem: ${f}`); };
 
-for (const [v, nome, w, h] of VISUAIS) {
-  if (so.length && !so.includes(v)) continue;
-  const html = `${DIR}/render-${v}.html`;
-  writeFileSync(html, modelo.replace('<script>\nconst P', `<script>window.PACK=${JSON.stringify(pack)};window.V=${v};</script>\n<script>\nconst P`));
+// série de pratos (10 a 17, 4:5) e quadros 9:16 para o vídeo (pasta _video)
+const LISTA = [...VISUAIS];
+pack.serie.forEach((id, i) => {
+  LISTA.push([100 + i, `${10 + i}-prato-${id}-4x5`, 1080, 1350, id]);
+  LISTA.push([200 + i, `_video/prato-${id}-9x16`, 1080, 1920, id]);
+});
+mkdirSync(`${OUT}/_video`, { recursive: true });
+for (const [v, nome, w, h, prato] of LISTA) {
+  if (so.length && !so.includes(v) && !(so.includes(10) && v >= 100)) continue;
+    const html = `${DIR}/render-${v}.html`;
+  writeFileSync(html, modelo.replace('<script>\nconst P', `<script>window.PACK=${JSON.stringify(pack)};window.V=${prato ? "'prato'" : v};window.PRATO=${JSON.stringify(prato || null)};window.TAM=${prato ? JSON.stringify([w, h]) : 'null'};</script>\n<script>\nconst P`));
   const png = `${OUT}/${nome}.png`;
   const desde = Date.now();
   await correr(EDGE, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--allow-file-access-from-files',

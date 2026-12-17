@@ -9,7 +9,11 @@
   "natal": {
     "titulo": "Menu de Natal",
     "datas": "24 e 25 de dezembro",
-    "inclui": ["Entrada", "Prato", "Sobremesa"],
+    "inclui": [
+      "Entrada",
+      "Prato",
+      "Sobremesa"
+    ],
     "preco": "35 000 Kz",
     "porPessoa": "por pessoa"
   },
@@ -17,36 +21,130 @@
     "titulo": "Réveillon",
     "data": "31 de dezembro",
     "ano": "2027",
-    "inclui": ["Cocktail de boas-vindas", "Jantar do chef", "Espumante à meia-noite"],
+    "inclui": [
+      "Cocktail de boas-vindas",
+      "Jantar do chef",
+      "Espumante à meia-noite"
+    ],
     "preco": "55 000 Kz",
     "porPessoa": "por pessoa",
     "ultimas": "Últimas reservas até 29 de dezembro"
   },
   "horario": [
-    ["24", "dezembro", "Véspera de Natal", "12h – 23h"],
-    ["25", "dezembro", "Dia de Natal", "12h – 17h"],
-    ["31", "dezembro", "Réveillon", "19h – 02h"],
-    ["1", "janeiro", "Ano Novo", "Fechado"]
+    [
+      "24",
+      "dezembro",
+      "Véspera de Natal",
+      "12h – 23h"
+    ],
+    [
+      "25",
+      "dezembro",
+      "Dia de Natal",
+      "12h – 17h"
+    ],
+    [
+      "31",
+      "dezembro",
+      "Réveillon",
+      "19h – 02h"
+    ],
+    [
+      "1",
+      "janeiro",
+      "Ano Novo",
+      "Fechado"
+    ]
   ],
   "pratos": [
-    { "foto": "fotos/peixe-grelhado.jpg", "nome": "Peixe grelhado com limão", "menu": "natal" },
-    { "foto": "fotos/mesa-salmao.jpg", "nome": "Salmão à luz das velas", "menu": "natal" },
-    { "foto": "fotos/sobremesa-brownie.jpg", "nome": "Brownie de chocolate", "menu": "natal" },
-    { "foto": "fotos/prato-escuro.jpg", "nome": "Entrada do chef", "menu": "reveillon" }
+    {
+      "id": "peru",
+      "foto": "fotos-restaurante/peru.jpg",
+      "nome": "Peru assado",
+      "desc": "Dourado no forno e servido inteiro, ao centro da mesa.",
+      "menu": "natal",
+      "pos": "50% 45%"
+    },
+    {
+      "id": "bacalhau",
+      "foto": "fotos-restaurante/bacalhau.jpg",
+      "nome": "Bacalhau",
+      "desc": "Lombos de bacalhau no forno, com limão e ervas.",
+      "menu": "natal",
+      "pos": "center"
+    },
+    {
+      "id": "bolo-rei",
+      "foto": "fotos-restaurante/bolo-rei.jpg",
+      "nome": "Bolo-rei",
+      "desc": "Com frutas cristalizadas e frutos secos.",
+      "menu": "natal",
+      "pos": "center"
+    },
+    {
+      "id": "lombo",
+      "foto": "fotos-restaurante/lombo.jpg",
+      "nome": "Lombo de porco grelhado",
+      "desc": "Fatiado na hora, com batata assada e alecrim.",
+      "menu": "natal",
+      "pos": "center"
+    },
+    {
+      "id": "lasanha",
+      "foto": "fotos-restaurante/lasanha.jpg",
+      "nome": "Lasanha de carne",
+      "desc": "Massa, molho de carne e queijo gratinado.",
+      "menu": "natal",
+      "pos": "center"
+    },
+    {
+      "id": "arroz-grega",
+      "foto": "fotos-restaurante/arroz-grega.jpg",
+      "nome": "Arroz à grega",
+      "desc": "Arroz colorido, com legumes e passas.",
+      "menu": "natal",
+      "pos": "center"
+    },
+    {
+      "id": "saltitao",
+      "foto": "fotos-restaurante/saltitao.jpg",
+      "nome": "Saltitão",
+      "desc": "Fresco e leve, para acompanhar os pratos da noite.",
+      "menu": "natal",
+      "pos": "50% 60%"
+    },
+    {
+      "id": "pave",
+      "foto": "fotos-restaurante/pave.jpg",
+      "nome": "Pavê de chocolate",
+      "desc": "Creme e bolacha, cobertura de chocolate e morangos.",
+      "menu": "natal",
+      "pos": "center"
+    }
   ],
   "fotos": {
-    "menuNatal": "fotos/peixe-grelhado.jpg",
+    "menuNatal": "fotos-restaurante/bacalhau.jpg",
     "reveillon": "fotos/brinde-dourado.jpg",
     "horario": "fotos/sala-velas.jpg",
     "feliz": "fotos/velas-mesa.jpg",
     "anoNovo": "fotos/brinde-escuro.jpg",
-    "destaque": "fotos/prato-laranja.jpg",
-    "destaqueNome": "Caranguejo recheado",
-    "destaqueMenu": "natal",
-    "ultimas": "fotos/casal-festa.jpg"
+    "destaque": "peru",
+    "ultimas": "fotos/casal-festa.jpg",
+    "menuNatalPos": "center"
   },
   "frases": {
     "natal": "Obrigado por partilharem a mesa connosco este ano. Feliz Natal!",
     "anoNovo": "Que 2027 traga mesas cheias e boas conversas. Obrigado por estarem connosco."
-  }
+  },
+  "_cozido": "A foto cozido.jpg não mostra um cozido (parece bacalhau com natas): fica fora até o restaurante enviar a foto certa.",
+  "serie": [
+    "peru",
+    "bacalhau",
+    "lombo",
+    "lasanha",
+    "arroz-grega",
+    "saltitao",
+    "bolo-rei",
+    "pave"
+  ]
 }

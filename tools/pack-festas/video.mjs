@@ -1,4 +1,4 @@
-// Vídeo vertical de 15 s (1080x1920) a partir dos visuais já gerados: prato em destaque, horário, últimas mesas e fecho.
+// Vídeo vertical de 15 s (1080x1920) a partir dos visuais já gerados: quatro pratos do restaurante, horário, últimas mesas e fecho.
 // Uso (na pasta logos-3d), depois de gerar.mjs:  node tools/pack-festas/video.mjs
 import ffmpeg from 'ffmpeg-static';
 import { execFileSync } from 'node:child_process';
@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { statSync } from 'node:fs';
 
 const OUT = resolve('../pack-festas');
-const CENAS = [['07-prato-destaque-9x16.png', 4.5], ['03-horario-festas-9x16.png', 4.5], ['08-ultimas-mesas-9x16.png', 4.5], ['05-feliz-natal-1x1.png', 3]];
+const CENAS = [['_video/prato-peru-9x16.png', 2.5], ['_video/prato-bacalhau-9x16.png', 2.5], ['_video/prato-lombo-9x16.png', 2.5], ['_video/prato-bolo-rei-9x16.png', 2.5], ['03-horario-festas-9x16.png', 2.6], ['08-ultimas-mesas-9x16.png', 2.8], ['05-feliz-natal-1x1.png', 2.6]];
 const X = 0.5; // fundido entre cenas
 const a = [];
 CENAS.forEach(([f, d]) => a.push('-loop', '1', '-t', String(d), '-i', `${OUT}/${f}`));
