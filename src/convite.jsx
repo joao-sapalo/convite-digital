@@ -11,6 +11,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { COMIDAS } from './festas-data.jsx';
 import { DISHES } from './menu-data.js';
 import Neve from './Neve.jsx';
+import { Ramo, Anel, SeloLacre } from './CartaNatal.jsx';
 import FestaFX, { LuzesReais } from './FestaFX.jsx';
 import './convite.css';
 
@@ -73,42 +74,33 @@ const fogos = () => dispatchEvent(new Event('festa:fogos'));
 const themeNow = () => (Date.now() < new Date('2026-12-25T06:00:00+01:00').getTime() ? 'natal' : 'ano-novo');
 
 /* ---------- Envelope ---------- */
+// Envelope verde-pinho com aba vermelha na diagonal e selo de lacre dourado, do mesmo tamanho do livro:
+// ao tocar no selo, as duas partes abrem-se como portas e a capa já está por baixo.
 function Envelope({ guest, onOpen }) {
   const [open, setOpen] = useState(false);
   const abrir = () => {
     if (open) return;
     setOpen(true);
-    setTimeout(onOpen, 1700);
+    setTimeout(onOpen, 1500);
   };
   return (
-    <motion.div className="env-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5 } }}>
-      <motion.p className="env-kicker" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.7, ease: EASE }}>
-        {guest ? `${guest}, tem um convite` : 'Tem um convite'}
-      </motion.p>
-      <motion.div
-        className={`env${open ? ' open' : ''}`}
-        initial={{ y: 40, rotate: -4, opacity: 0 }} animate={{ y: 0, rotate: open ? 0 : -2, opacity: 1 }}
-        transition={{ delay: 0.15, duration: 0.9, ease: EASE }}
-        onClick={abrir} role="button" tabIndex={0} aria-label="Abrir o convite"
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }}
-      >
-        <div className="env-back" />
-        <div className="env-letter">
-          <img src="./kit/selo-cor.svg" alt="" />
-          <b>Convite</b>
-          <span>Natal e Passagem de Ano</span>
-        </div>
-        <div className="env-front">
-          <span className="env-to">Para</span>
-          <b className="env-name">{guest || 'Si'}</b>
+    <motion.div className={`env${open ? ' open' : ''}`} initial={{ opacity: 0, y: 30, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.3 } }} transition={{ duration: 0.9, ease: EASE }}
+      onClick={abrir} role="button" tabIndex={0} aria-label="Abrir o convite"
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } }}>
+      <div className="env-verde">
+        <svg className="env-dobras" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0 L50 74 L100 0 M0 160 L50 86 L100 160" />
+        </svg>
+        <div className="env-para">
+          <span>Para</span>
+          <b>{guest || 'Si'}</b>
           <small>ABT Restaurante · Bairro Azul</small>
         </div>
-        <div className="env-flap" />
-        <span className="env-seal"><img src="./kit/selo-mono-branco.svg" alt="" /></span>
-      </motion.div>
-      <motion.p className="env-hint" animate={{ opacity: open ? 0 : 1 }}>
-        <span className="tap" aria-hidden="true" />Toque no selo para abrir
-      </motion.p>
+      </div>
+      <div className="env-aba" />
+      <div className="env-selo"><SeloLacre /><span className="env-brilho" aria-hidden="true" /></div>
+      <p className="env-dica"><span className="tap" aria-hidden="true" />Toque no selo para abrir</p>
     </motion.div>
   );
 }
@@ -143,20 +135,23 @@ function Contagem({ at }) {
 const Kicker = ({ n, children }) => <p className="kicker"><span>{pad(n)}</span>{children}</p>;
 
 /* ---------- 1. Capa ---------- */
+const SAUDACAO = { natal: ['Feliz', 'Natal'], 'ano-novo': ['Feliz', 'Ano Novo'] };
 function Capa({ guest, night, setNight }) {
   const e = EVENTS[night];
+  const [s1, s2] = SAUDACAO[night];
   return (
     <div className="pg capa">
-      <figure className="capa-foto">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.img key={e.foto} src={`./festas/${e.foto}.webp`} alt="" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8, ease: EASE }} />
+      <p className="capa-de"><img src="./kit/selo-cor.svg" alt="" />O ABT Restaurante convida</p>
+      <div className="capa-anel">
+        <Anel />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.h1 key={night} className="ouro-txt" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.45 }}>
+            <small>{s1}</small>{s2}
+          </motion.h1>
         </AnimatePresence>
-        <img className="capa-selo" src="./kit/selo-cor.svg" alt="ABT Restaurante" />
-      </figure>
-      <p className="capa-de">{guest ? <>{guest},<br />o ABT Restaurante convida para a</> : 'O ABT Restaurante convida para a'}</p>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.h1 key={night} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }}>{e.title}</motion.h1>
-      </AnimatePresence>
+        {guest && <p className="capa-nome">{guest}</p>}
+      </div>
+      <p className="capa-ev">para a <b>{e.title}</b></p>
       <p className="capa-when">{e.when}<br />a partir das 19h30 · {LOCAL.zona}</p>
       <Noites id="capa" night={night} setNight={setNight} />
       <Contagem at={e.at} />
@@ -370,7 +365,7 @@ function Confirmar({ guest, night, setNight }) {
         </div>
       </form>
       <div className="assina">
-        <img src="./kit/logo-horizontal-cor.svg" alt="ABT Restaurante" />
+        <img src="./kit/logo-horizontal-negativo.svg" alt="ABT Restaurante" />
         <p>Até já, à mesa.</p>
         <small>Esta página não usa cookies nem guarda dados pessoais. · Feito por ABT Studio</small>
       </div>
@@ -388,7 +383,7 @@ const TURN = {
     : { opacity: 0, scale: 0.97, zIndex: 1, transition: { duration: 0.5 } }),
 };
 
-function Livro({ guest, night, setNight }) {
+function Livro({ guest, night, setNight, fechado }) {
   const reduce = useReducedMotion();
   const [[i, dir], setPage] = useState([0, 0]);
   const [moved, setMoved] = useState(false);
@@ -409,13 +404,13 @@ function Livro({ guest, night, setNight }) {
 
   useEffect(() => {
     const k = (e) => {
-      if (e.target.closest?.('input,textarea')) return;
+      if (fechado || e.target.closest?.('input,textarea')) return;
       if (e.key === 'ArrowRight') goTo(i + 1);
       if (e.key === 'ArrowLeft') goTo(i - 1);
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
-  }, [i, goTo]);
+  }, [i, goTo, fechado]);
 
   const down = (e) => { if (!e.target.closest('input,textarea')) start.current = { x: e.clientX, y: e.clientY }; };
   const up = (e) => {
@@ -437,8 +432,7 @@ function Livro({ guest, night, setNight }) {
 
   return (
     <>
-      <motion.div className="livro" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { start.current = null; }}
-        initial={{ y: 80, opacity: 0, rotateX: 12 }} animate={{ y: 0, opacity: 1, rotateX: 0 }} transition={{ duration: 0.9, ease: EASE }}>
+      <div className={`livro${fechado ? ' fechado' : ''}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { start.current = null; }}>
         <div className="folhas-sob" aria-hidden="true"><i /><i /></div>
         <AnimatePresence initial={false} custom={dir}>
           <motion.article key={i} className={`folha folha-${page}`} custom={dir} variants={reduce ? undefined : TURN}
@@ -446,12 +440,14 @@ function Livro({ guest, night, setNight }) {
             <div className="prog" aria-hidden="true">
               {PAGES.map(([id], n) => <i key={id} className={n <= i ? 'on' : ''} />)}
             </div>
+            <span className="po-ouro" aria-hidden="true" />
+            <Ramo corner="tr" seed={7 + i} />
             <div className="folha-in" ref={scroller}>{body}</div>
             <span className="sombra" aria-hidden="true" />
           </motion.article>
         </AnimatePresence>
-      </motion.div>
-      <nav className="ctrl" aria-label="Folhas do convite">
+      </div>
+      <motion.nav className="ctrl" aria-label="Folhas do convite" initial={false} animate={{ opacity: fechado ? 0 : 1, y: fechado ? 20 : 0 }} style={{ pointerEvents: fechado ? 'none' : 'auto' }}>
         <button type="button" className="ctrl-prev" onClick={() => goTo(i - 1)} disabled={i === 0} aria-label="Folha anterior">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
@@ -468,7 +464,7 @@ function Livro({ guest, night, setNight }) {
         ) : (
           <button type="button" className="ctrl-next" onClick={() => goTo(0)}>Ao início</button>
         )}
-      </nav>
+      </motion.nav>
     </>
   );
 }
@@ -493,10 +489,10 @@ function Convite() {
         </AnimatePresence>
       </div>
       <FestaFX />
+      <Livro guest={guest} night={night} setNight={setNight} fechado={!aberto} />
       <AnimatePresence>
         {!aberto && <Envelope key="env" guest={guest} onOpen={abrir} />}
       </AnimatePresence>
-      {aberto && <Livro guest={guest} night={night} setNight={setNight} />}
       <Neve />
       <LuzesReais fixed />
     </div>
