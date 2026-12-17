@@ -22,13 +22,14 @@ const flatProps = (l) => ({
 
 const idxFromHash = () => Math.max(0, LOGOS.findIndex((l) => '#' + l.id === location.hash));
 
-export default function App() {
-  const [li, setLi] = useState(idxFromHash);
+export default function App({ only }) {
+  const logos = only ? LOGOS.filter((l) => l.id === only) : LOGOS;
+  const [li, setLi] = useState(() => (only ? 0 : idxFromHash()));
   const [si, setSi] = useState(0);
   const [play, setPlay] = useState(true);
   const reduce = useReducedMotion();
   const reveal = useMotionValue(0);
-  const L = LOGOS[li];
+  const L = logos[li];
 
   // Revelação 3D conduzida pelo framer-motion
   useEffect(() => {
@@ -39,8 +40,9 @@ export default function App() {
     return () => c.stop();
   }, [li, si === 0, reduce]);
 
-  useEffect(() => { history.replaceState(null, '', '#' + L.id); }, [L.id]);
+  useEffect(() => { if (!only) history.replaceState(null, '', '#' + L.id); }, [L.id]);
   useEffect(() => {
+    if (only) return;
     const h = () => { setLi(idxFromHash()); setSi(0); };
     addEventListener('hashchange', h); return () => removeEventListener('hashchange', h);
   }, []);
@@ -48,13 +50,13 @@ export default function App() {
   const next = useCallback(() => {
     setSi((s) => {
       if (s < SCENES.length - 1) return s + 1;
-      setLi((l) => (l + 1) % LOGOS.length); return 0;
+      setLi((l) => (l + 1) % logos.length); return 0;
     });
   }, []);
   const prev = useCallback(() => {
     setSi((s) => {
       if (s > 0) return s - 1;
-      setLi((l) => (l + LOGOS.length - 1) % LOGOS.length); return SCENES.length - 1;
+      setLi((l) => (l + logos.length - 1) % logos.length); return SCENES.length - 1;
     });
   }, []);
   const pick = (i) => { setLi(i); setSi(0); };
@@ -82,9 +84,9 @@ export default function App() {
       <header className="top">
         <div className="brand">
           <strong>ABT Restaurante</strong>
-          <span>Propostas de logotipo 3D · <a href="./convites.html">Convites</a> · <a href="./kit.html">Kit do Selo</a> · <a href="./site.html">Site</a> · <a href="./convite.html">Convite</a></span>
+          <span>{only ? 'Logótipo da casa' : 'Propostas de logotipo 3D'} · <a href="./convites.html">Convites</a> · <a href="./kit.html">Kit do Selo</a> · <a href="./site.html">Site</a> · <a href="./convite.html">Convite</a></span>
         </div>
-        <nav className="logos" aria-label="Propostas">
+        {!only && <nav className="logos" aria-label="Propostas">
           {LOGOS.map((l, i) => (
             <button key={l.id} className={i === li ? 'on' : ''} onClick={() => pick(i)} aria-pressed={i === li}>
               <Flat {...flatProps(l)} size={22} />
@@ -92,13 +94,13 @@ export default function App() {
               {i === li && <motion.i layoutId="pill" className="pill" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
             </button>
           ))}
-        </nav>
+        </nav>}
       </header>
 
       <AnimatePresence mode="wait">
         {si < 4 ? (
           <motion.section key={`${li}-${si}`} className="panel" variants={list} initial="hidden" animate="show" exit="exit">
-            <Scene L={L} si={si} li={li} />
+            <Scene L={L} si={si} li={li} only={only} total={logos.length} />
           </motion.section>
         ) : (
           <motion.section key={`${li}-apps`} className="apps" variants={list} initial="hidden" animate="show" exit="exit">
@@ -133,10 +135,10 @@ export default function App() {
   );
 }
 
-function Scene({ L, si, li }) {
+function Scene({ L, si, li, only, total }) {
   if (si === 0) return (
     <>
-      <motion.p variants={item} className="kicker">Proposta {li + 1} de {LOGOS.length}</motion.p>
+      <motion.p variants={item} className="kicker">{only ? 'O logótipo escolhido' : `Proposta ${li + 1} de ${total}`}</motion.p>
       <motion.h1 variants={item}>{L.name}</motion.h1>
       <motion.p variants={item} className="lead">{L.tagline}</motion.p>
       <motion.div variants={item} className="word">
