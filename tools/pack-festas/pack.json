@@ -79,7 +79,12 @@
       "nome": "Bolo-rei",
       "desc": "Com frutas cristalizadas e frutos secos.",
       "menu": "natal",
-      "pos": "center"
+      "pos": "center",
+      "cena": {
+        "mx": 42,
+        "my": 50,
+        "dentro": 64
+      }
     },
     {
       "id": "lombo",
@@ -95,7 +100,12 @@
       "nome": "Lasanha de carne",
       "desc": "Massa, molho de carne e queijo gratinado.",
       "menu": "natal",
-      "pos": "center"
+      "pos": "center",
+      "cena": {
+        "mx": 44,
+        "my": 44,
+        "dentro": 60
+      }
     },
     {
       "id": "arroz-grega",
@@ -103,7 +113,12 @@
       "nome": "Arroz à grega",
       "desc": "Arroz colorido, com legumes e passas.",
       "menu": "natal",
-      "pos": "center"
+      "pos": "center",
+      "cena": {
+        "mx": 44,
+        "my": 44,
+        "dentro": 58
+      }
     },
     {
       "id": "saltitao",
@@ -111,7 +126,12 @@
       "nome": "Saltitão",
       "desc": "Fresco e leve, para acompanhar os pratos da noite.",
       "menu": "natal",
-      "pos": "50% 60%"
+      "pos": "50% 60%",
+      "cena": {
+        "mx": 38,
+        "my": 46,
+        "dentro": 58
+      }
     },
     {
       "id": "pave",
@@ -119,7 +139,12 @@
       "nome": "Pavê de chocolate",
       "desc": "Creme e bolacha, cobertura de chocolate e morangos.",
       "menu": "natal",
-      "pos": "center"
+      "pos": "center",
+      "cena": {
+        "mx": 46,
+        "my": 42,
+        "dentro": 60
+      }
     }
   ],
   "fotos": {
@@ -130,7 +155,8 @@
     "anoNovo": "fotos/brinde-escuro.jpg",
     "destaque": "peru",
     "ultimas": "fotos/casal-festa.jpg",
-    "menuNatalPos": "center"
+    "menuNatalPos": "center",
+    "cenaFundo": "fotos/sala-velas.jpg"
   },
   "frases": {
     "natal": "Obrigado por partilharem a mesa connosco este ano. Feliz Natal!",

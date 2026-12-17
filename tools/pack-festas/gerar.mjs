@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const manterHtml = args.includes('--html');
 const so = args.filter((a) => /^\d+$/.test(a)).map(Number);
 const pack = JSON.parse(readFileSync(`${DIR}/pack.json`, 'utf8'));
-const fontes = `<style>${[400, 500, 600, 700, 800].map((w) => `@font-face{font-family:Montserrat;font-weight:${w};src:url("file:///${FONTES}/montserrat-latin-${w}-normal.woff2") format("woff2")}`).join('')}</style>`;
+const fontes = `<style>${[400, 500, 600, 700, 800].map((w) => `@font-face{font-family:Montserrat;font-weight:${w};src:url("file:///${FONTES}/montserrat-latin-${w}-normal.woff2") format("woff2")}@font-face{font-family:Montserrat;font-style:italic;font-weight:${w};src:url("file:///${FONTES}/montserrat-latin-${w}-italic.woff2") format("woff2")}`).join('')}</style>`;
 const modelo = readFileSync(`${DIR}/modelo.html`, 'utf8').replace('<!--FONTES-->', fontes);
 mkdirSync(OUT, { recursive: true });
 
@@ -32,7 +32,7 @@ const espera = async (f, desde) => { for (let t = 0; t < 90; t++) { if (existsSy
 // série de pratos (10 a 17, 4:5) e quadros 9:16 para o vídeo (pasta _video)
 const LISTA = [...VISUAIS];
 pack.serie.forEach((id, i) => {
-  LISTA.push([100 + i, `${10 + i}-prato-${id}-4x5`, 1080, 1350, id]);
+  LISTA.push([100 + i, `${10 + i}-prato-${id}-1x1`, 1080, 1080, id]);
   LISTA.push([200 + i, `_video/prato-${id}-9x16`, 1080, 1920, id]);
 });
 mkdirSync(`${OUT}/_video`, { recursive: true });
